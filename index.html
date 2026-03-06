@@ -1,0 +1,4131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSA Visualizer – Prof. Divyang Makwana | Data Structures & Algorithms 2026</title>
+    <meta name="description" content="Interactive Data Structure and Algorithm visualizer for CE0417 students. Learn Arrays, Stacks, Queues, Linked Lists, Recursion, and more with step-by-step animations.">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --bg-tertiary: #16213e;
+            --bg-card: #1f1f3a;
+            --accent-primary: #00d4ff;
+            --accent-secondary: #7c3aed;
+            --accent-success: #10b981;
+            --accent-warning: #f59e0b;
+            --accent-danger: #ef4444;
+            --text-primary: #ffffff;
+            --text-secondary: #a0aec0;
+            --text-muted: #64748b;
+            --border-color: #2d2d4a;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .navbar-logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .navbar-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        /* Layout */
+        .main-container {
+            display: flex;
+            margin-top: 70px;
+            min-height: calc(100vh - 70px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            padding: 1.5rem 0;
+            overflow-y: auto;
+            position: fixed;
+            top: 70px;
+            bottom: 0;
+            left: 0;
+            transition: transform 0.3s ease;
+            z-index: 999;
+        }
+
+        .sidebar-section {
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-title {
+            padding: 0.5rem 1.5rem;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+            color: var(--text-secondary);
+        }
+
+        .sidebar-item:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .sidebar-item.active {
+            background: linear-gradient(90deg, rgba(0, 212, 255, 0.1), transparent);
+            border-left-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .sidebar-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .content-header {
+            margin-bottom: 2rem;
+        }
+
+        .content-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .content-description {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            max-width: 800px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title-icon {
+            color: var(--accent-primary);
+        }
+
+        /* Visualizer Container */
+        .visualizer-container {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 2rem;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-color);
+            overflow-x: auto;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .control-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            width: 100px;
+            transition: var(--transition);
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+        }
+
+        select {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), #0099cc);
+            color: var(--bg-primary);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--accent-success), #059669);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--accent-danger), #dc2626);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--accent-warning), #d97706);
+            color: var(--bg-primary);
+        }
+
+        /* Output Log */
+        .output-log {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 1rem;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .log-entry {
+            padding: 0.25rem 0;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-time {
+            color: var(--text-muted);
+            min-width: 60px;
+        }
+
+        .log-message {
+            color: var(--text-secondary);
+        }
+
+        .log-success {
+            color: var(--accent-success);
+        }
+
+        .log-error {
+            color: var(--accent-danger);
+        }
+
+        .log-info {
+            color: var(--accent-primary);
+        }
+
+        /* Array Visualizer */
+        .array-cell {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .array-cell.highlight {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+            transform: scale(1.1);
+        }
+
+        .array-cell.insert {
+            border-color: var(--accent-success);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+        }
+
+        .array-cell.delete {
+            border-color: var(--accent-danger);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.5);
+        }
+
+        .array-value {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .array-index {
+            position: absolute;
+            bottom: -20px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* Stack Visualizer */
+        .stack-container {
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            gap: 4px;
+            min-height: 300px;
+            justify-content: flex-start;
+            padding: 1rem;
+        }
+
+        .stack-cell {
+            width: 120px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-secondary), #5b21b6);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .stack-cell.push-animation {
+            animation: stackPush 0.3s ease-out;
+        }
+
+        .stack-cell.pop-animation {
+            animation: stackPop 0.3s ease-out;
+        }
+
+        @keyframes stackPush {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes stackPop {
+            from {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+        }
+
+        .stack-pointer {
+            position: absolute;
+            right: -60px;
+            font-size: 0.8rem;
+            color: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .stack-base {
+            width: 140px;
+            height: 10px;
+            background: var(--border-color);
+            border-radius: 0 0 8px 8px;
+        }
+
+        /* Queue Visualizer */
+        .queue-container {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 1rem;
+            position: relative;
+        }
+
+        .queue-cell {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--accent-success), #059669);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .queue-pointer {
+            position: absolute;
+            font-size: 0.7rem;
+            color: var(--accent-warning);
+            font-weight: 600;
+        }
+
+        .queue-pointer.front {
+            top: -25px;
+        }
+
+        .queue-pointer.rear {
+            bottom: -25px;
+        }
+
+        /* Circular Queue */
+        .circular-queue-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+        }
+
+        .circular-cell {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .circular-cell.filled {
+            background: linear-gradient(135deg, var(--accent-primary), #0099cc);
+            border-color: var(--accent-primary);
+        }
+
+        .circular-cell.front-pointer {
+            box-shadow: 0 0 0 3px var(--accent-success);
+        }
+
+        .circular-cell.rear-pointer {
+            box-shadow: 0 0 0 3px var(--accent-warning);
+        }
+
+        /* Linked List */
+        .linked-list-container {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            padding: 2rem;
+            overflow-x: auto;
+        }
+
+        .ll-node {
+            display: flex;
+            align-items: center;
+        }
+
+        .ll-node-box {
+            display: flex;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid var(--accent-primary);
+        }
+
+        .ll-data {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .ll-pointer {
+            width: 30px;
+            height: 50px;
+            background: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bg-primary);
+        }
+
+        .ll-arrow {
+            width: 40px;
+            height: 2px;
+            background: var(--accent-primary);
+            position: relative;
+        }
+
+        .ll-arrow::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: -4px;
+            border: 5px solid transparent;
+            border-left-color: var(--accent-primary);
+        }
+
+        .ll-null {
+            padding: 0.5rem 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .ll-node.highlight .ll-node-box {
+            border-color: var(--accent-success);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+        }
+
+        /* Tower of Hanoi */
+        .hanoi-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            width: 100%;
+            height: 250px;
+            padding: 1rem;
+        }
+
+        .hanoi-rod {
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            width: 150px;
+            position: relative;
+        }
+
+        .hanoi-rod-base {
+            width: 150px;
+            height: 10px;
+            background: var(--border-color);
+            border-radius: 5px;
+        }
+
+        .hanoi-rod-pole {
+            position: absolute;
+            bottom: 10px;
+            width: 8px;
+            height: 150px;
+            background: var(--border-color);
+            border-radius: 4px 4px 0 0;
+        }
+
+        .hanoi-rod-label {
+            position: absolute;
+            bottom: -30px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .hanoi-disk {
+            height: 25px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: var(--bg-primary);
+            transition: var(--transition);
+            z-index: 1;
+        }
+
+        .hanoi-disks-container {
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            gap: 2px;
+            position: absolute;
+            bottom: 20px;
+        }
+
+        /* Recursion */
+        .recursion-stack {
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            gap: 4px;
+            min-height: 300px;
+        }
+
+        .recursion-frame {
+            background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .recursion-frame.active {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .recursion-frame.returning {
+            border-color: var(--accent-success);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), transparent);
+        }
+
+        /* Expression Evaluation */
+        .expression-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .expression-table th,
+        .expression-table td {
+            padding: 0.75rem;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .expression-table th {
+            background: var(--bg-tertiary);
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .expression-table tr:nth-child(even) {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        /* Priority Queue */
+        .priority-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            border-left: 4px solid var(--accent-warning);
+        }
+
+        .priority-badge {
+            background: var(--accent-warning);
+            color: var(--bg-primary);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Complexity Table */
+        .complexity-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .complexity-table th,
+        .complexity-table td {
+            padding: 0.5rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .complexity-table th {
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .complexity-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.8rem;
+        }
+
+        .complexity-badge.good {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent-success);
+        }
+
+        .complexity-badge.medium {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--accent-warning);
+        }
+
+        .complexity-badge.bad {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--accent-danger);
+        }
+
+        /* Applications List */
+        .applications-list {
+            list-style: none;
+        }
+
+        .applications-list li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            color: var(--text-secondary);
+        }
+
+        .applications-list li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--accent-primary);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .tab {
+            padding: 0.5rem 1rem;
+            border-radius: 8px 8px 0 0;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            background: var(--bg-tertiary);
+            color: var(--accent-primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Speed Slider */
+        .speed-slider {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100px;
+            height: 6px;
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            animation: slideIn 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--accent-success);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--accent-danger);
+        }
+
+        .toast.warning {
+            border-left: 4px solid var(--accent-warning);
+        }
+
+        .toast.info {
+            border-left: 4px solid var(--accent-primary);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Deque */
+        .deque-container {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .deque-end {
+            padding: 0.5rem;
+            color: var(--accent-warning);
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .deque-cell {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--accent-secondary), #5b21b6);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        /* Doubly Linked List */
+        .dll-node-box {
+            display: flex;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid var(--accent-secondary);
+        }
+
+        .dll-prev {
+            width: 25px;
+            height: 50px;
+            background: var(--accent-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bg-primary);
+            font-size: 0.7rem;
+        }
+
+        .dll-data {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .dll-next {
+            width: 25px;
+            height: 50px;
+            background: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bg-primary);
+            font-size: 0.7rem;
+        }
+
+        .dll-arrow-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            width: 40px;
+        }
+
+        .dll-arrow-forward {
+            height: 2px;
+            background: var(--accent-primary);
+            position: relative;
+            margin-bottom: 8px;
+        }
+
+        .dll-arrow-forward::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: -4px;
+            border: 5px solid transparent;
+            border-left-color: var(--accent-primary);
+        }
+
+        .dll-arrow-backward {
+            height: 2px;
+            background: var(--accent-secondary);
+            position: relative;
+        }
+
+        .dll-arrow-backward::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: -4px;
+            border: 5px solid transparent;
+            border-right-color: var(--accent-secondary);
+        }
+
+        /* Section Hidden by Default */
+        .topic-section {
+            display: none;
+        }
+
+        .topic-section.active {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .content {
+                margin-left: 0;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .control-group {
+                width: 100%;
+            }
+
+            input[type="text"],
+            input[type="number"] {
+                width: 100%;
+            }
+
+            .navbar-subtitle {
+                display: none;
+            }
+
+            .hanoi-container {
+                flex-direction: column;
+                height: auto;
+                gap: 3rem;
+            }
+
+            .hanoi-rod {
+                width: 100%;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Grid layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <div class="navbar-logo">DS</div>
+            <div>
+                <div class="navbar-title">DSA Visualizer – Prof. Divyang Makwana</div>
+                <div class="navbar-subtitle">Data Structures & Algorithms 2026</div>
+            </div>
+        </div>
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    </nav>
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-title">Linear Structures</div>
+                <div class="sidebar-item active" data-topic="arrays">
+                    <span class="sidebar-icon">📊</span>
+                    <span>Arrays</span>
+                </div>
+                <div class="sidebar-item" data-topic="stack">
+                    <span class="sidebar-icon">📚</span>
+                    <span>Stack</span>
+                </div>
+                <div class="sidebar-item" data-topic="queue">
+                    <span class="sidebar-icon">🚶</span>
+                    <span>Queue</span>
+                </div>
+                <div class="sidebar-item" data-topic="circular-queue">
+                    <span class="sidebar-icon">🔄</span>
+                    <span>Circular Queue</span>
+                </div>
+                <div class="sidebar-item" data-topic="priority-queue">
+                    <span class="sidebar-icon">⭐</span>
+                    <span>Priority Queue</span>
+                </div>
+                <div class="sidebar-item" data-topic="deque">
+                    <span class="sidebar-icon">↔️</span>
+                    <span>Deque</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-title">Linked Structures</div>
+                <div class="sidebar-item" data-topic="singly-linked">
+                    <span class="sidebar-icon">🔗</span>
+                    <span>Singly Linked List</span>
+                </div>
+                <div class="sidebar-item" data-topic="doubly-linked">
+                    <span class="sidebar-icon">⛓️</span>
+                    <span>Doubly Linked List</span>
+                </div>
+                <div class="sidebar-item" data-topic="circular-linked">
+                    <span class="sidebar-icon">🔃</span>
+                    <span>Circular Linked List</span>
+                </div>
+                <div class="sidebar-item" data-topic="linked-stack">
+                    <span class="sidebar-icon">📥</span>
+                    <span>Linked Stack</span>
+                </div>
+                <div class="sidebar-item" data-topic="linked-queue">
+                    <span class="sidebar-icon">📤</span>
+                    <span>Linked Queue</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-title">Algorithms</div>
+                <div class="sidebar-item" data-topic="recursion">
+                    <span class="sidebar-icon">🔁</span>
+                    <span>Recursion</span>
+                </div>
+                <div class="sidebar-item" data-topic="hanoi">
+                    <span class="sidebar-icon">🗼</span>
+                    <span>Tower of Hanoi</span>
+                </div>
+                <div class="sidebar-item" data-topic="expression">
+                    <span class="sidebar-icon">🧮</span>
+                    <span>Polish Notation</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content" id="content">
+            <!-- Arrays Section -->
+            <section class="topic-section active" id="section-arrays">
+                <div class="content-header">
+                    <h1 class="content-title">📊 Arrays</h1>
+                    <p class="content-description">
+                        An array is a collection of elements stored at contiguous memory locations. 
+                        Each element can be accessed directly using its index, making arrays very efficient for random access operations.
+                    </p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">💡</span> Real-life Applications</h3>
+                        <ul class="applications-list">
+                            <li>Storing student grades in a class</li>
+                            <li>Image pixels representation (2D array)</li>
+                            <li>Database tables and spreadsheets</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">⏱️</span> Time Complexity</h3>
+                        <table class="complexity-table">
+                            <tr><th>Operation</th><th>Complexity</th></tr>
+                            <tr><td>Access</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                            <tr><td>Search</td><td><span class="complexity-badge medium">O(n)</span></td></tr>
+                            <tr><td>Insert</td><td><span class="complexity-badge medium">O(n)</span></td></tr>
+                            <tr><td>Delete</td><td><span class="complexity-badge medium">O(n)</span></td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title"><span class="card-title-icon">🎮</span> Array Visualizer</h3>
+                    <div class="controls">
+                        <div class="control-group">
+                            <label class="control-label">Size:</label>
+                            <input type="number" id="array-size" value="8" min="1" max="15">
+                            <button class="btn btn-primary" onclick="createArray()">Create</button>
+                        </div>
+                        <div class="control-group">
+                            <label class="control-label">Index:</label>
+                            <input type="number" id="array-index" value="0" min="0">
+                            <label class="control-label">Value:</label>
+                            <input type="number" id="array-value" value="0">
+                        </div>
+                        <div class="control-group">
+                            <button class="btn btn-success" onclick="arrayInsert()">Insert</button>
+                            <button class="btn btn-warning" onclick="arrayAccess()">Access</button>
+                            <button class="btn btn-danger" onclick="arrayDelete()">Delete</button>
+                            <button class="btn btn-secondary" onclick="arrayRandom()">Random</button>
+                            <button class="btn btn-secondary" onclick="arrayReset()">Reset</button>
+                        </div>
+                        <div class="speed-slider">
+                            <label class="control-label">Speed:</label>
+                            <input type="range" id="array-speed" min="100" max="1000" value="500">
+                        </div>
+                    </div>
+                    <div class="visualizer-container" id="array-visualizer"></div>
+                    <div class="output-log" id="array-log"></div>
+                </div>
+            </section>
+
+            <!-- Stack Section -->
+            <section class="topic-section" id="section-stack">
+                <div class="content-header">
+                    <h1 class="content-title">📚 Stack</h1>
+                    <p class="content-description">
+                        A stack is a linear data structure that follows the LIFO (Last In, First Out) principle. 
+                        Think of it like a stack of plates - you can only add or remove from the top.
+                    </p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">💡</span> Real-life Applications</h3>
+                        <ul class="applications-list">
+                            <li>Undo/Redo functionality in editors</li>
+                            <li>Browser back button history</li>
+                            <li>Function call stack in programming</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">⏱️</span> Time Complexity</h3>
+                        <table class="complexity-table">
+                            <tr><th>Operation</th><th>Complexity</th></tr>
+                            <tr><td>Push</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                            <tr><td>Pop</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                            <tr><td>Peek</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                            <tr><td>isEmpty</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title"><span class="card-title-icon">🎮</span> Stack Visualizer</h3>
+                    <div class="controls">
+                        <div class="control-group">
+                            <label class="control-label">Max Size:</label>
+                            <input type="number" id="stack-size" value="6" min="1" max="10">
+                            <button class="btn btn-primary" onclick="initStack()">Initialize</button>
+                        </div>
+                        <div class="control-group">
+                            <label class="control-label">Value:</label>
+                            <input type="number" id="stack-value" value="10">
+                        </div>
+                        <div class="control-group">
+                            <button class="btn btn-success" onclick="stackPush()">Push</button>
+                            <button class="btn btn-danger" onclick="stackPop()">Pop</button>
+                            <button class="btn btn-warning" onclick="stackPeek()">Peek</button>
+                            <button class="btn btn-secondary" onclick="stackRandom()">Random</button>
+                            <button class="btn btn-secondary" onclick="stackReset()">Reset</button>
+                        </div>
+                    </div>
+                    <div class="visualizer-container">
+                        <div class="stack-container" id="stack-visualizer"></div>
+                    </div>
+                    <div class="output-log" id="stack-log"></div>
+                </div>
+            </section>
+
+            <!-- Queue Section -->
+            <section class="topic-section" id="section-queue">
+                <div class="content-header">
+                    <h1 class="content-title">🚶 Queue</h1>
+                    <p class="content-description">
+                        A queue is a linear data structure that follows the FIFO (First In, First Out) principle. 
+                        Like a line at a store - the first person in line is served first.
+                    </p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">💡</span> Real-life Applications</h3>
+                        <ul class="applications-list">
+                            <li>Print queue for documents</li>
+                            <li>Customer service call center</li>
+                            <li>CPU process scheduling</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">⏱️</span> Time Complexity</h3>
+                        <table class="complexity-table">
+                            <tr><th>Operation</th><th>Complexity</th></tr>
+                            <tr><td>Enqueue</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                            <tr><td>Dequeue</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                            <tr><td>Front</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                            <tr><td>isEmpty</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title"><span class="card-title-icon">🎮</span> Queue Visualizer</h3>
+                    <div class="controls">
+                        <div class="control-group">
+                            <label class="control-label">Max Size:</label>
+                            <input type="number" id="queue-size" value="8" min="1" max="12">
+                            <button class="btn btn-primary" onclick="initQueue()">Initialize</button>
+                        </div>
+                        <div class="control-group">
+                            <label class="control-label">Value:</label>
+                            <input type="number" id="queue-value" value="10">
+                        </div>
+                        <div class="control-group">
+                            <button class="btn btn-success" onclick="queueEnqueue()">Enqueue</button>
+                            <button class="btn btn-danger" onclick="queueDequeue()">Dequeue</button>
+                            <button class="btn btn-warning" onclick="queuePeek()">Peek Front</button>
+                            <button class="btn btn-secondary" onclick="queueRandom()">Random</button>
+                            <button class="btn btn-secondary" onclick="queueReset()">Reset</button>
+                        </div>
+                    </div>
+                    <div class="visualizer-container">
+                        <div class="queue-container" id="queue-visualizer"></div>
+                    </div>
+                    <div class="output-log" id="queue-log"></div>
+                </div>
+            </section>
+
+            <!-- Circular Queue Section -->
+            <section class="topic-section" id="section-circular-queue">
+                <div class="content-header">
+                    <h1 class="content-title">🔄 Circular Queue</h1>
+                    <p class="content-description">
+                        A circular queue is a linear data structure where the last position connects back to the first position. 
+                        This eliminates the problem of wasted space in regular queues.
+                    </p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">💡</span> Real-life Applications</h3>
+                        <ul class="applications-list">
+                            <li>Traffic light management systems</li>
+                            <li>Memory management in computers</li>
+                            <li>Round-robin CPU scheduling</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">⏱️</span> Time Complexity</h3>
+                        <table class="complexity-table">
+                            <tr><th>Operation</th><th>Complexity</th></tr>
+                            <tr><td>Enqueue</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                            <tr><td>Dequeue</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                            <tr><td>Front/Rear</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title"><span class="card-title-icon">🎮</span> Circular Queue Visualizer</h3>
+                    <div class="controls">
+                        <div class="control-group">
+                            <label class="control-label">Size:</label>
+                            <input type="number" id="cqueue-size" value="6" min="3" max="8">
+                            <button class="btn btn-primary" onclick="initCircularQueue()">Initialize</button>
+                        </div>
+                        <div class="control-group">
+                            <label class="control-label">Value:</label>
+                            <input type="number" id="cqueue-value" value="10">
+                        </div>
+                        <div class="control-group">
+                            <button class="btn btn-success" onclick="cqueueEnqueue()">Enqueue</button>
+                            <button class="btn btn-danger" onclick="cqueueDequeue()">Dequeue</button>
+                            <button class="btn btn-secondary" onclick="cqueueRandom()">Random</button>
+                            <button class="btn btn-secondary" onclick="cqueueReset()">Reset</button>
+                        </div>
+                    </div>
+                    <div class="visualizer-container">
+                        <div class="circular-queue-container" id="cqueue-visualizer"></div>
+                    </div>
+                    <div style="margin-top: 1rem; display: flex; gap: 1rem; justify-content: center;">
+                        <span style="color: var(--accent-success);">● Front</span>
+                        <span style="color: var(--accent-warning);">● Rear</span>
+                    </div>
+                    <div class="output-log" id="cqueue-log"></div>
+                </div>
+            </section>
+
+            <!-- Priority Queue Section -->
+            <section class="topic-section" id="section-priority-queue">
+                <div class="content-header">
+                    <h1 class="content-title">⭐ Priority Queue</h1>
+                    <p class="content-description">
+                        A priority queue is an abstract data type where each element has a priority. 
+                        Elements with higher priority are dequeued before elements with lower priority.
+                    </p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">💡</span> Real-life Applications</h3>
+                        <ul class="applications-list">
+                            <li>Emergency room patient management</li>
+                            <li>Operating system task scheduling</li>
+                            <li>Dijkstra's shortest path algorithm</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">⏱️</span> Time Complexity</h3>
+                        <table class="complexity-table">
+                            <tr><th>Operation</th><th>Complexity</th></tr>
+                            <tr><td>Insert</td><td><span class="complexity-badge medium">O(n)</span></td></tr>
+                            <tr><td>Delete Max</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                            <tr><td>Peek</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title"><span class="card-title-icon">🎮</span> Priority Queue Visualizer</h3>
+                    <div class="controls">
+                        <div class="control-group">
+                            <label class="control-label">Value:</label>
+                            <input type="text" id="pqueue-value" placeholder="e.g., Task A">
+                            <label class="control-label">Priority:</label>
+                            <input type="number" id="pqueue-priority" value="1" min="1" max="10">
+                        </div>
+                        <div class="control-group">
+                            <button class="btn btn-success" onclick="pqueueInsert()">Insert</button>
+                            <button class="btn btn-danger" onclick="pqueueDequeue()">Dequeue</button>
+                            <button class="btn btn-secondary" onclick="pqueueRandom()">Random</button>
+                            <button class="btn btn-secondary" onclick="pqueueReset()">Reset</button>
+                        </div>
+                    </div>
+                    <div class="visualizer-container" style="flex-direction: column; align-items: stretch;">
+                        <div id="pqueue-visualizer"></div>
+                    </div>
+                    <div class="output-log" id="pqueue-log"></div>
+                </div>
+            </section>
+
+            <!-- Deque Section -->
+            <section class="topic-section" id="section-deque">
+                <div class="content-header">
+                    <h1 class="content-title">↔️ Deque (Double-Ended Queue)</h1>
+                    <p class="content-description">
+                        A deque (pronounced "deck") allows insertion and deletion at both ends. 
+                        It combines the features of both stack and queue.
+                    </p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">💡</span> Real-life Applications</h3>
+                        <ul class="applications-list">
+                            <li>Browser history (forward and back)</li>
+                            <li>A-Steal job scheduling algorithm</li>
+                            <li>Implementing undo/redo with limits</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">⏱️</span> Time Complexity</h3>
+                        <table class="complexity-table">
+                            <tr><th>Operation</th><th>Complexity</th></tr>
+                            <tr><td>Insert Front/Rear</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                            <tr><td>Delete Front/Rear</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                            <tr><td>Peek Front/Rear</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title"><span class="card-title-icon">🎮</span> Deque Visualizer</h3>
+                    <div class="controls">
+                        <div class="control-group">
+                            <label class="control-label">Value:</label>
+                            <input type="number" id="deque-value" value="10">
+                        </div>
+                        <div class="control-group">
+                            <button class="btn btn-success" onclick="dequeInsertFront()">Insert Front</button>
+                            <button class="btn btn-success" onclick="dequeInsertRear()">Insert Rear</button>
+                            <button class="btn btn-danger" onclick="dequeDeleteFront()">Delete Front</button>
+                            <button class="btn btn-danger" onclick="dequeDeleteRear()">Delete Rear</button>
+                        </div>
+                        <div class="control-group">
+                            <button class="btn btn-secondary" onclick="dequeRandom()">Random</button>
+                            <button class="btn btn-secondary" onclick="dequeReset()">Reset</button>
+                        </div>
+                    </div>
+                    <div class="visualizer-container">
+                        <div class="deque-container" id="deque-visualizer">
+                            <span class="deque-end">FRONT ◀</span>
+                            <div id="deque-items" style="display: flex; gap: 4px;"></div>
+                            <span class="deque-end">▶ REAR</span>
+                        </div>
+                    </div>
+                    <div class="output-log" id="deque-log"></div>
+                </div>
+            </section>
+
+            <!-- Singly Linked List Section -->
+            <section class="topic-section" id="section-singly-linked">
+                <div class="content-header">
+                    <h1 class="content-title">🔗 Singly Linked List</h1>
+                    <p class="content-description">
+                        A singly linked list is a linear data structure where each element (node) contains data and a pointer to the next node. 
+                        Unlike arrays, elements are not stored in contiguous memory locations.
+                    </p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">💡</span> Real-life Applications</h3>
+                        <ul class="applications-list">
+                            <li>Music playlist implementation</li>
+                            <li>Image viewer (next/previous)</li>
+                            <li>Symbol table in compilers</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">⏱️</span> Time Complexity</h3>
+                        <table class="complexity-table">
+                            <tr><th>Operation</th><th>Complexity</th></tr>
+                            <tr><td>Insert at Head</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                            <tr><td>Insert at Tail</td><td><span class="complexity-badge medium">O(n)</span></td></tr>
+                            <tr><td>Delete</td><td><span class="complexity-badge medium">O(n)</span></td></tr>
+                            <tr><td>Search</td><td><span class="complexity-badge medium">O(n)</span></td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title"><span class="card-title-icon">🎮</span> Singly Linked List Visualizer</h3>
+                    <div class="controls">
+                        <div class="control-group">
+                            <label class="control-label">Value:</label>
+                            <input type="number" id="sll-value" value="10">
+                            <label class="control-label">Position:</label>
+                            <input type="number" id="sll-position" value="0" min="0">
+                        </div>
+                        <div class="control-group">
+                            <button class="btn btn-success" onclick="sllInsertHead()">Insert Head</button>
+                            <button class="btn btn-success" onclick="sllInsertTail()">Insert Tail</button>
+                            <button class="btn btn-success" onclick="sllInsertAt()">Insert At</button>
+                        </div>
+                        <div class="control-group">
+                            <button class="btn btn-danger" onclick="sllDelete()">Delete Value</button>
+                            <button class="btn btn-warning" onclick="sllSearch()">Search</button>
+                            <button class="btn btn-primary" onclick="sllTraverse()">Traverse</button>
+                        </div>
+                        <div class="control-group">
+                            <button class="btn btn-secondary" onclick="sllRandom()">Random</button>
+                            <button class="btn btn-secondary" onclick="sllReset()">Reset</button>
+                        </div>
+                        <div class="speed-slider">
+                            <label class="control-label">Speed:</label>
+                            <input type="range" id="sll-speed" min="100" max="1000" value="500">
+                        </div>
+                    </div>
+                    <div class="visualizer-container">
+                        <div class="linked-list-container" id="sll-visualizer"></div>
+                    </div>
+                    <div class="output-log" id="sll-log"></div>
+                </div>
+            </section>
+
+            <!-- Doubly Linked List Section -->
+            <section class="topic-section" id="section-doubly-linked">
+                <div class="content-header">
+                    <h1 class="content-title">⛓️ Doubly Linked List</h1>
+                    <p class="content-description">
+                        A doubly linked list extends the singly linked list by having each node contain pointers to both the next and previous nodes. 
+                        This allows bidirectional traversal.
+                    </p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">💡</span> Real-life Applications</h3>
+                        <ul class="applications-list">
+                            <li>Browser forward/back navigation</li>
+                            <li>Music player with previous track</li>
+                            <li>LRU Cache implementation</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">⏱️</span> Time Complexity</h3>
+                        <table class="complexity-table">
+                            <tr><th>Operation</th><th>Complexity</th></tr>
+                            <tr><td>Insert at Head/Tail</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                            <tr><td>Delete (given node)</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                            <tr><td>Search</td><td><span class="complexity-badge medium">O(n)</span></td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title"><span class="card-title-icon">🎮</span> Doubly Linked List Visualizer</h3>
+                    <div class="controls">
+                        <div class="control-group">
+                            <label class="control-label">Value:</label>
+                            <input type="number" id="dll-value" value="10">
+                        </div>
+                        <div class="control-group">
+                            <button class="btn btn-success" onclick="dllInsertHead()">Insert Head</button>
+                            <button class="btn btn-success" onclick="dllInsertTail()">Insert Tail</button>
+                            <button class="btn btn-danger" onclick="dllDelete()">Delete Value</button>
+                        </div>
+                        <div class="control-group">
+                            <button class="btn btn-warning" onclick="dllSearch()">Search</button>
+                            <button class="btn btn-secondary" onclick="dllRandom()">Random</button>
+                            <button class="btn btn-secondary" onclick="dllReset()">Reset</button>
+                        </div>
+                    </div>
+                    <div class="visualizer-container">
+                        <div class="linked-list-container" id="dll-visualizer"></div>
+                    </div>
+                    <div class="output-log" id="dll-log"></div>
+                </div>
+            </section>
+
+            <!-- Circular Linked List Section -->
+            <section class="topic-section" id="section-circular-linked">
+                <div class="content-header">
+                    <h1 class="content-title">🔃 Circular Linked List</h1>
+                    <p class="content-description">
+                        A circular linked list is a variation where the last node points back to the first node, 
+                        creating a circular structure with no null termination.
+                    </p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">💡</span> Real-life Applications</h3>
+                        <ul class="applications-list">
+                            <li>Round-robin scheduling in OS</li>
+                            <li>Multiplayer game turns</li>
+                            <li>Circular buffer implementation</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">⏱️</span> Time Complexity</h3>
+                        <table class="complexity-table">
+                            <tr><th>Operation</th><th>Complexity</th></tr>
+                            <tr><td>Insert at Head</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                            <tr><td>Insert at Tail</td><td><span class="complexity-badge good">O(1)</span> with tail ptr</td></tr>
+                            <tr><td>Delete</td><td><span class="complexity-badge medium">O(n)</span></td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title"><span class="card-title-icon">🎮</span> Circular Linked List Visualizer</h3>
+                    <div class="controls">
+                        <div class="control-group">
+                            <label class="control-label">Value:</label>
+                            <input type="number" id="cll-value" value="10">
+                        </div>
+                        <div class="control-group">
+                            <button class="btn btn-success" onclick="cllInsert()">Insert</button>
+                            <button class="btn btn-danger" onclick="cllDelete()">Delete</button>
+                            <button class="btn btn-primary" onclick="cllTraverse()">Traverse</button>
+                        </div>
+                        <div class="control-group">
+                            <button class="btn btn-secondary" onclick="cllRandom()">Random</button>
+                            <button class="btn btn-secondary" onclick="cllReset()">Reset</button>
+                        </div>
+                    </div>
+                    <div class="visualizer-container">
+                        <div class="linked-list-container" id="cll-visualizer"></div>
+                    </div>
+                    <div class="output-log" id="cll-log"></div>
+                </div>
+            </section>
+
+            <!-- Linked Stack Section -->
+            <section class="topic-section" id="section-linked-stack">
+                <div class="content-header">
+                    <h1 class="content-title">📥 Linked Stack</h1>
+                    <p class="content-description">
+                        A linked stack uses a linked list instead of an array to implement stack operations. 
+                        This eliminates the fixed size limitation of array-based stacks.
+                    </p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">💡</span> Advantages</h3>
+                        <ul class="applications-list">
+                            <li>Dynamic size - no overflow</li>
+                            <li>Efficient memory utilization</li>
+                            <li>Easy implementation of multiple stacks</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">⏱️</span> Time Complexity</h3>
+                        <table class="complexity-table">
+                            <tr><th>Operation</th><th>Complexity</th></tr>
+                            <tr><td>Push</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                            <tr><td>Pop</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                            <tr><td>Peek</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title"><span class="card-title-icon">🎮</span> Linked Stack Visualizer</h3>
+                    <div class="controls">
+                        <div class="control-group">
+                            <label class="control-label">Value:</label>
+                            <input type="number" id="lstack-value" value="10">
+                        </div>
+                        <div class="control-group">
+                            <button class="btn btn-success" onclick="lstackPush()">Push</button>
+                            <button class="btn btn-danger" onclick="lstackPop()">Pop</button>
+                            <button class="btn btn-warning" onclick="lstackPeek()">Peek</button>
+                        </div>
+                        <div class="control-group">
+                            <button class="btn btn-secondary" onclick="lstackRandom()">Random</button>
+                            <button class="btn btn-secondary" onclick="lstackReset()">Reset</button>
+                        </div>
+                    </div>
+                    <div class="visualizer-container">
+                        <div class="linked-list-container" id="lstack-visualizer"></div>
+                    </div>
+                    <div class="output-log" id="lstack-log"></div>
+                </div>
+            </section>
+
+            <!-- Linked Queue Section -->
+            <section class="topic-section" id="section-linked-queue">
+                <div class="content-header">
+                    <h1 class="content-title">📤 Linked Queue</h1>
+                    <p class="content-description">
+                        A linked queue uses a linked list to implement queue operations with front and rear pointers. 
+                        This provides dynamic sizing without the complexity of circular arrays.
+                    </p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">💡</span> Advantages</h3>
+                        <ul class="applications-list">
+                            <li>No fixed size limitation</li>
+                            <li>No need for circular implementation</li>
+                            <li>Better memory utilization</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">⏱️</span> Time Complexity</h3>
+                        <table class="complexity-table">
+                            <tr><th>Operation</th><th>Complexity</th></tr>
+                            <tr><td>Enqueue</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                            <tr><td>Dequeue</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                            <tr><td>Front</td><td><span class="complexity-badge good">O(1)</span></td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title"><span class="card-title-icon">🎮</span> Linked Queue Visualizer</h3>
+                    <div class="controls">
+                        <div class="control-group">
+                            <label class="control-label">Value:</label>
+                            <input type="number" id="lqueue-value" value="10">
+                        </div>
+                        <div class="control-group">
+                            <button class="btn btn-success" onclick="lqueueEnqueue()">Enqueue</button>
+                            <button class="btn btn-danger" onclick="lqueueDequeue()">Dequeue</button>
+                            <button class="btn btn-warning" onclick="lqueuePeek()">Peek Front</button>
+                        </div>
+                        <div class="control-group">
+                            <button class="btn btn-secondary" onclick="lqueueRandom()">Random</button>
+                            <button class="btn btn-secondary" onclick="lqueueReset()">Reset</button>
+                        </div>
+                    </div>
+                    <div class="visualizer-container">
+                        <div class="linked-list-container" id="lqueue-visualizer"></div>
+                    </div>
+                    <div class="output-log" id="lqueue-log"></div>
+                </div>
+            </section>
+
+            <!-- Recursion Section -->
+            <section class="topic-section" id="section-recursion">
+                <div class="content-header">
+                    <h1 class="content-title">🔁 Recursion</h1>
+                    <p class="content-description">
+                        Recursion is a programming technique where a function calls itself to solve smaller instances of the same problem. 
+                        Each recursive call creates a new stack frame until reaching a base case.
+                    </p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">💡</span> Real-life Applications</h3>
+                        <ul class="applications-list">
+                            <li>File system directory traversal</li>
+                            <li>Mathematical sequences (factorial, Fibonacci)</li>
+                            <li>Tree and graph traversal algorithms</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">📝</span> Key Concepts</h3>
+                        <ul class="applications-list">
+                            <li><strong>Base Case:</strong> Condition to stop recursion</li>
+                            <li><strong>Recursive Case:</strong> Function calls itself</li>
+                            <li><strong>Call Stack:</strong> Tracks function calls</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title"><span class="card-title-icon">🎮</span> Recursion Visualizer</h3>
+                    <div class="controls">
+                        <div class="control-group">
+                            <label class="control-label">Function:</label>
+                            <select id="recursion-function">
+                                <option value="factorial">Factorial</option>
+                                <option value="fibonacci">Fibonacci</option>
+                            </select>
+                            <label class="control-label">n =</label>
+                            <input type="number" id="recursion-n" value="5" min="0" max="10">
+                        </div>
+                        <div class="control-group">
+                            <button class="btn btn-primary" onclick="startRecursion()">Start</button>
+                            <button class="btn btn-success" onclick="stepRecursion()">Next Step</button>
+                            <button class="btn btn-warning" onclick="autoRecursion()">Auto Play</button>
+                            <button class="btn btn-secondary" onclick="resetRecursion()">Reset</button>
+                        </div>
+                        <div class="speed-slider">
+                            <label class="control-label">Speed:</label>
+                            <input type="range" id="recursion-speed" min="200" max="2000" value="1000">
+                        </div>
+                    </div>
+                    <div class="visualizer-container" style="min-height: 300px;">
+                        <div class="recursion-stack" id="recursion-visualizer"></div>
+                    </div>
+                    <div style="text-align: center; margin: 1rem 0; font-size: 1.2rem;">
+                        <span>Result: </span><span id="recursion-result" style="color: var(--accent-success); font-weight: bold;">-</span>
+                    </div>
+                    <div class="output-log" id="recursion-log"></div>
+                </div>
+            </section>
+
+            <!-- Tower of Hanoi Section -->
+            <section class="topic-section" id="section-hanoi">
+                <div class="content-header">
+                    <h1 class="content-title">🗼 Tower of Hanoi</h1>
+                    <p class="content-description">
+                        The Tower of Hanoi is a classic recursion puzzle. The goal is to move all disks from source rod to destination rod, 
+                        following rules: only one disk at a time, and no larger disk on top of smaller one.
+                    </p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">📝</span> Rules</h3>
+                        <ul class="applications-list">
+                            <li>Only one disk can be moved at a time</li>
+                            <li>Only the top disk of a stack can be moved</li>
+                            <li>A larger disk cannot be placed on a smaller disk</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">⏱️</span> Complexity</h3>
+                        <table class="complexity-table">
+                            <tr><th>Disks (n)</th><th>Minimum Moves</th></tr>
+                            <tr><td>1</td><td>1</td></tr>
+                            <tr><td>3</td><td>7</td></tr>
+                            <tr><td>5</td><td>31</td></tr>
+                            <tr><td>n</td><td><span class="complexity-badge bad">2ⁿ - 1</span></td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title"><span class="card-title-icon">🎮</span> Tower of Hanoi Visualizer</h3>
+                    <div class="controls">
+                        <div class="control-group">
+                            <label class="control-label">Disks:</label>
+                            <input type="number" id="hanoi-disks" value="3" min="1" max="6">
+                            <button class="btn btn-primary" onclick="initHanoi()">Initialize</button>
+                        </div>
+                        <div class="control-group">
+                            <button class="btn btn-success" onclick="startHanoi()">Start</button>
+                            <button class="btn btn-warning" onclick="stepHanoi()">Next Step</button>
+                            <button class="btn btn-primary" onclick="autoHanoi()">Auto Play</button>
+                            <button class="btn btn-secondary" onclick="resetHanoi()">Reset</button>
+                        </div>
+                        <div class="speed-slider">
+                            <label class="control-label">Speed:</label>
+                            <input type="range" id="hanoi-speed" min="200" max="2000" value="800">
+                        </div>
+                    </div>
+                    <div class="visualizer-container" style="min-height: 280px;">
+                        <div class="hanoi-container" id="hanoi-visualizer">
+                            <div class="hanoi-rod" id="rod-A">
+                                <div class="hanoi-rod-base"></div>
+                                <div class="hanoi-rod-pole"></div>
+                                <div class="hanoi-rod-label">A (Source)</div>
+                                <div class="hanoi-disks-container" id="disks-A"></div>
+                            </div>
+                            <div class="hanoi-rod" id="rod-B">
+                                <div class="hanoi-rod-base"></div>
+                                <div class="hanoi-rod-pole"></div>
+                                <div class="hanoi-rod-label">B (Auxiliary)</div>
+                                <div class="hanoi-disks-container" id="disks-B"></div>
+                            </div>
+                            <div class="hanoi-rod" id="rod-C">
+                                <div class="hanoi-rod-base"></div>
+                                <div class="hanoi-rod-pole"></div>
+                                <div class="hanoi-rod-label">C (Destination)</div>
+                                <div class="hanoi-disks-container" id="disks-C"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="text-align: center; margin: 1rem 0;">
+                        <span>Move Count: </span><span id="hanoi-moves" style="color: var(--accent-primary); font-weight: bold;">0</span>
+                        <span style="margin-left: 2rem;">Current Move: </span><span id="hanoi-current" style="color: var(--accent-warning);">-</span>
+                    </div>
+                    <div class="output-log" id="hanoi-log"></div>
+                </div>
+            </section>
+
+            <!-- Expression Evaluation Section -->
+            <section class="topic-section" id="section-expression">
+                <div class="content-header">
+                    <h1 class="content-title">🧮 Polish Notation</h1>
+                    <p class="content-description">
+                        Polish notation (Prefix) places operators before operands, while Reverse Polish notation (Postfix) places them after. 
+                        These notations eliminate the need for parentheses and operator precedence rules.
+                    </p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">📝</span> Notation Types</h3>
+                        <ul class="applications-list">
+                            <li><strong>Infix:</strong> A + B (operators between operands)</li>
+                            <li><strong>Prefix:</strong> + A B (operators before operands)</li>
+                            <li><strong>Postfix:</strong> A B + (operators after operands)</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title"><span class="card-title-icon">💡</span> Applications</h3>
+                        <ul class="applications-list">
+                            <li>Compiler expression evaluation</li>
+                            <li>Calculator implementations</li>
+                            <li>Expression parsing in interpreters</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title"><span class="card-title-icon">🎮</span> Expression Converter & Evaluator</h3>
+                    
+                    <div class="tabs">
+                        <button class="tab active" data-tab="infix-postfix">Infix → Postfix</button>
+                        <button class="tab" data-tab="postfix-eval">Postfix Evaluation</button>
+                        <button class="tab" data-tab="infix-prefix">Infix → Prefix</button>
+                    </div>
+
+                    <div class="tab-content active" id="tab-infix-postfix">
+                        <div class="controls">
+                            <div class="control-group">
+                                <label class="control-label">Infix Expression:</label>
+                                <input type="text" id="infix-input" placeholder="e.g., A+B*C" style="width: 200px;">
+                            </div>
+                            <div class="control-group">
+                                <button class="btn btn-primary" onclick="convertInfixToPostfix()">Convert</button>
+                                <button class="btn btn-success" onclick="stepInfixToPostfix()">Step</button>
+                                <button class="btn btn-secondary" onclick="resetInfixToPostfix()">Reset</button>
+                            </div>
+                        </div>
+                        <div style="margin: 1rem 0;">
+                            <strong>Postfix Result: </strong><span id="postfix-result" style="color: var(--accent-success); font-family: monospace; font-size: 1.2rem;">-</span>
+                        </div>
+                        <table class="expression-table" id="postfix-table">
+                            <thead>
+                                <tr>
+                                    <th>Step</th>
+                                    <th>Symbol</th>
+                                    <th>Stack</th>
+                                    <th>Output</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <div class="tab-content" id="tab-postfix-eval">
+                        <div class="controls">
+                            <div class="control-group">
+                                <label class="control-label">Postfix Expression:</label>
+                                <input type="text" id="postfix-input" placeholder="e.g., 23*5+" style="width: 200px;">
+                            </div>
+                            <div class="control-group">
+                                <button class="btn btn-primary" onclick="evaluatePostfix()">Evaluate</button>
+                                <button class="btn btn-success" onclick="stepPostfixEval()">Step</button>
+                                <button class="btn btn-secondary" onclick="resetPostfixEval()">Reset</button>
+                            </div>
+                        </div>
+                        <div style="margin: 1rem 0;">
+                            <strong>Result: </strong><span id="eval-result" style="color: var(--accent-success); font-family: monospace; font-size: 1.2rem;">-</span>
+                        </div>
+                        <table class="expression-table" id="eval-table">
+                            <thead>
+                                <tr>
+                                    <th>Step</th>
+                                    <th>Symbol</th>
+                                    <th>Stack</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <div class="tab-content" id="tab-infix-prefix">
+                        <div class="controls">
+                            <div class="control-group">
+                                <label class="control-label">Infix Expression:</label>
+                                <input type="text" id="prefix-input" placeholder="e.g., A+B*C" style="width: 200px;">
+                            </div>
+                            <div class="control-group">
+                                <button class="btn btn-primary" onclick="convertInfixToPrefix()">Convert</button>
+                                <button class="btn btn-secondary" onclick="resetInfixToPrefix()">Reset</button>
+                            </div>
+                        </div>
+                        <div style="margin: 1rem 0;">
+                            <strong>Prefix Result: </strong><span id="prefix-result" style="color: var(--accent-success); font-family: monospace; font-size: 1.2rem;">-</span>
+                        </div>
+                        <table class="expression-table" id="prefix-table">
+                            <thead>
+                                <tr>
+                                    <th>Step</th>
+                                    <th>Symbol</th>
+                                    <th>Stack</th>
+                                    <th>Output</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <div class="output-log" id="expression-log"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        // ============== UTILITY FUNCTIONS ==============
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function log(elementId, message, type = 'info') {
+            const logElement = document.getElementById(elementId);
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+            entry.innerHTML = `<span class="log-time">${time}</span><span class="log-message log-${type}">${message}</span>`;
+            logElement.insertBefore(entry, logElement.firstChild);
+            if (logElement.children.length > 50) {
+                logElement.removeChild(logElement.lastChild);
+            }
+        }
+
+        function clearLog(elementId) {
+            document.getElementById(elementId).innerHTML = '';
+        }
+
+        function getSpeed(sliderId) {
+            const slider = document.getElementById(sliderId);
+            return slider ? 1100 - parseInt(slider.value) : 500;
+        }
+
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // ============== NAVIGATION ==============
+        const sidebarItems = document.querySelectorAll('.sidebar-item');
+        const topicSections = document.querySelectorAll('.topic-section');
+
+        function navigateTo(topic) {
+            sidebarItems.forEach(item => item.classList.remove('active'));
+            topicSections.forEach(section => section.classList.remove('active'));
+            
+            const activeItem = document.querySelector(`[data-topic="${topic}"]`);
+            const activeSection = document.getElementById(`section-${topic}`);
+            
+            if (activeItem) activeItem.classList.add('active');
+            if (activeSection) activeSection.classList.add('active');
+            
+            localStorage.setItem('lastTopic', topic);
+            
+            // Close sidebar on mobile
+            document.getElementById('sidebar').classList.remove('open');
+        }
+
+        sidebarItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const topic = item.getAttribute('data-topic');
+                navigateTo(topic);
+            });
+        });
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // Restore last topic
+        const lastTopic = localStorage.getItem('lastTopic');
+        if (lastTopic) navigateTo(lastTopic);
+
+        // Tab navigation
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                const parent = tab.closest('.card');
+                parent.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                parent.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(`tab-${tabId}`).classList.add('active');
+            });
+        });
+
+        // ============== ARRAY VISUALIZER ==============
+        let arrayData = [];
+
+        function createArray() {
+            const size = parseInt(document.getElementById('array-size').value);
+            if (size < 1 || size > 15) {
+                showToast('Size must be between 1 and 15', 'error');
+                return;
+            }
+            arrayData = new Array(size).fill(null);
+            renderArray();
+            clearLog('array-log');
+            log('array-log', `Created array of size ${size}`, 'success');
+        }
+
+        function renderArray() {
+            const container = document.getElementById('array-visualizer');
+            container.innerHTML = '';
+            arrayData.forEach((val, idx) => {
+                const cell = document.createElement('div');
+                cell.className = 'array-cell';
+                cell.id = `array-cell-${idx}`;
+                cell.innerHTML = `<span class="array-value">${val !== null ? val : '-'}</span><span class="array-index">[${idx}]</span>`;
+                container.appendChild(cell);
+            });
+        }
+
+        async function arrayInsert() {
+            const index = parseInt(document.getElementById('array-index').value);
+            const value = parseInt(document.getElementById('array-value').value);
+            
+            if (index < 0 || index >= arrayData.length) {
+                showToast('Invalid index', 'error');
+                log('array-log', `Error: Index ${index} out of bounds`, 'error');
+                return;
+            }
+            
+            arrayData[index] = value;
+            renderArray();
+            
+            const cell = document.getElementById(`array-cell-${index}`);
+            cell.classList.add('insert');
+            log('array-log', `Inserted ${value} at index ${index}`, 'success');
+            
+            await delay(getSpeed('array-speed'));
+            cell.classList.remove('insert');
+        }
+
+        async function arrayAccess() {
+            const index = parseInt(document.getElementById('array-index').value);
+            
+            if (index < 0 || index >= arrayData.length) {
+                showToast('Invalid index', 'error');
+                log('array-log', `Error: Index ${index} out of bounds`, 'error');
+                return;
+            }
+            
+            const cell = document.getElementById(`array-cell-${index}`);
+            cell.classList.add('highlight');
+            log('array-log', `Accessed index ${index}: value = ${arrayData[index] !== null ? arrayData[index] : 'empty'} | O(1)`, 'info');
+            
+            await delay(getSpeed('array-speed'));
+            cell.classList.remove('highlight');
+        }
+
+        async function arrayDelete() {
+            const index = parseInt(document.getElementById('array-index').value);
+            
+            if (index < 0 || index >= arrayData.length) {
+                showToast('Invalid index', 'error');
+                log('array-log', `Error: Index ${index} out of bounds`, 'error');
+                return;
+            }
+            
+            const cell = document.getElementById(`array-cell-${index}`);
+            cell.classList.add('delete');
+            
+            await delay(getSpeed('array-speed'));
+            
+            arrayData[index] = null;
+            renderArray();
+            log('array-log', `Deleted value at index ${index}`, 'success');
+        }
+
+        function arrayRandom() {
+            const size = arrayData.length || 8;
+            arrayData = Array.from({length: size}, () => Math.floor(Math.random() * 100));
+            renderArray();
+            log('array-log', 'Generated random array', 'info');
+        }
+
+        function arrayReset() {
+            arrayData = [];
+            document.getElementById('array-visualizer').innerHTML = '<span style="color: var(--text-muted);">Click "Create" to initialize array</span>';
+            clearLog('array-log');
+            log('array-log', 'Array reset', 'info');
+        }
+
+        // Initialize array on load
+        createArray();
+
+        // ============== STACK VISUALIZER ==============
+        let stackData = [];
+        let stackMax = 6;
+
+        function initStack() {
+            stackMax = parseInt(document.getElementById('stack-size').value);
+            if (stackMax < 1 || stackMax > 10) {
+                showToast('Size must be between 1 and 10', 'error');
+                return;
+            }
+            stackData = [];
+            renderStack();
+            clearLog('stack-log');
+            log('stack-log', `Initialized stack with max size ${stackMax}`, 'success');
+        }
+
+        function renderStack() {
+            const container = document.getElementById('stack-visualizer');
+            container.innerHTML = '<div class="stack-base"></div>';
+            
+            stackData.forEach((val, idx) => {
+                const cell = document.createElement('div');
+                cell.className = 'stack-cell';
+                cell.id = `stack-cell-${idx}`;
+                cell.textContent = val;
+                if (idx === stackData.length - 1) {
+                    cell.innerHTML += '<span class="stack-pointer">← TOP</span>';
+                }
+                container.appendChild(cell);
+            });
+        }
+
+        async function stackPush() {
+            const value = parseInt(document.getElementById('stack-value').value);
+            
+            if (stackData.length >= stackMax) {
+                showToast('Stack Overflow!', 'error');
+                log('stack-log', 'Error: Stack Overflow - stack is full', 'error');
+                return;
+            }
+            
+            stackData.push(value);
+            renderStack();
+            
+            const cell = document.getElementById(`stack-cell-${stackData.length - 1}`);
+            cell.classList.add('push-animation');
+            log('stack-log', `Pushed ${value} onto stack | O(1)`, 'success');
+        }
+
+        async function stackPop() {
+            if (stackData.length === 0) {
+                showToast('Stack Underflow!', 'error');
+                log('stack-log', 'Error: Stack Underflow - stack is empty', 'error');
+                return;
+            }
+            
+            const cell = document.getElementById(`stack-cell-${stackData.length - 1}`);
+            cell.classList.add('pop-animation');
+            
+            await delay(300);
+            
+            const value = stackData.pop();
+            renderStack();
+            log('stack-log', `Popped ${value} from stack | O(1)`, 'success');
+        }
+
+        function stackPeek() {
+            if (stackData.length === 0) {
+                showToast('Stack is empty!', 'warning');
+                log('stack-log', 'Stack is empty - nothing to peek', 'warning');
+                return;
+            }
+            
+            const top = stackData[stackData.length - 1];
+            log('stack-log', `Peek: Top element is ${top} | O(1)`, 'info');
+            showToast(`Top element: ${top}`, 'info');
+        }
+
+        function stackRandom() {
+            stackData = [];
+            const count = Math.floor(Math.random() * stackMax) + 1;
+            for (let i = 0; i < count; i++) {
+                stackData.push(Math.floor(Math.random() * 100));
+            }
+            renderStack();
+            log('stack-log', `Generated random stack with ${count} elements`, 'info');
+        }
+
+        function stackReset() {
+            stackData = [];
+            renderStack();
+            clearLog('stack-log');
+            log('stack-log', 'Stack reset', 'info');
+        }
+
+        initStack();
+
+        // ============== QUEUE VISUALIZER ==============
+        let queueData = [];
+        let queueMax = 8;
+
+        function initQueue() {
+            queueMax = parseInt(document.getElementById('queue-size').value);
+            if (queueMax < 1 || queueMax > 12) {
+                showToast('Size must be between 1 and 12', 'error');
+                return;
+            }
+            queueData = [];
+            renderQueue();
+            clearLog('queue-log');
+            log('queue-log', `Initialized queue with max size ${queueMax}`, 'success');
+        }
+
+        function renderQueue() {
+            const container = document.getElementById('queue-visualizer');
+            container.innerHTML = '';
+            
+            if (queueData.length === 0) {
+                container.innerHTML = '<span style="color: var(--text-muted);">Queue is empty</span>';
+                return;
+            }
+            
+            queueData.forEach((val, idx) => {
+                const cell = document.createElement('div');
+                cell.className = 'queue-cell';
+                cell.id = `queue-cell-${idx}`;
+                cell.textContent = val;
+                
+                if (idx === 0) {
+                    cell.innerHTML += '<span class="queue-pointer front">FRONT</span>';
+                }
+                if (idx === queueData.length - 1) {
+                    cell.innerHTML += '<span class="queue-pointer rear">REAR</span>';
+                }
+                
+                container.appendChild(cell);
+            });
+        }
+
+        function queueEnqueue() {
+            const value = parseInt(document.getElementById('queue-value').value);
+            
+            if (queueData.length >= queueMax) {
+                showToast('Queue Overflow!', 'error');
+                log('queue-log', 'Error: Queue Overflow - queue is full', 'error');
+                return;
+            }
+            
+            queueData.push(value);
+            renderQueue();
+            log('queue-log', `Enqueued ${value} at rear | O(1)`, 'success');
+        }
+
+        function queueDequeue() {
+            if (queueData.length === 0) {
+                showToast('Queue Underflow!', 'error');
+                log('queue-log', 'Error: Queue Underflow - queue is empty', 'error');
+                return;
+            }
+            
+            const value = queueData.shift();
+            renderQueue();
+            log('queue-log', `Dequeued ${value} from front | O(1)`, 'success');
+        }
+
+        function queuePeek() {
+            if (queueData.length === 0) {
+                showToast('Queue is empty!', 'warning');
+                log('queue-log', 'Queue is empty - nothing to peek', 'warning');
+                return;
+            }
+            
+            log('queue-log', `Peek: Front element is ${queueData[0]} | O(1)`, 'info');
+            showToast(`Front element: ${queueData[0]}`, 'info');
+        }
+
+        function queueRandom() {
+            queueData = [];
+            const count = Math.floor(Math.random() * queueMax) + 1;
+            for (let i = 0; i < count; i++) {
+                queueData.push(Math.floor(Math.random() * 100));
+            }
+            renderQueue();
+            log('queue-log', `Generated random queue with ${count} elements`, 'info');
+        }
+
+        function queueReset() {
+            queueData = [];
+            renderQueue();
+            clearLog('queue-log');
+            log('queue-log', 'Queue reset', 'info');
+        }
+
+        initQueue();
+
+        // ============== CIRCULAR QUEUE VISUALIZER ==============
+        let cqueueData = [];
+        let cqueueSize = 6;
+        let cqueueFront = -1;
+        let cqueueRear = -1;
+
+        function initCircularQueue() {
+            cqueueSize = parseInt(document.getElementById('cqueue-size').value);
+            if (cqueueSize < 3 || cqueueSize > 8) {
+                showToast('Size must be between 3 and 8', 'error');
+                return;
+            }
+            cqueueData = new Array(cqueueSize).fill(null);
+            cqueueFront = -1;
+            cqueueRear = -1;
+            renderCircularQueue();
+            clearLog('cqueue-log');
+            log('cqueue-log', `Initialized circular queue with size ${cqueueSize}`, 'success');
+        }
+
+        function renderCircularQueue() {
+            const container = document.getElementById('cqueue-visualizer');
+            container.innerHTML = '';
+            
+            const centerX = 150;
+            const centerY = 150;
+            const radius = 100;
+            
+            for (let i = 0; i < cqueueSize; i++) {
+                const angle = (2 * Math.PI * i / cqueueSize) - Math.PI / 2;
+                const x = centerX + radius * Math.cos(angle) - 25;
+                const y = centerY + radius * Math.sin(angle) - 25;
+                
+                const cell = document.createElement('div');
+                cell.className = 'circular-cell';
+                cell.style.left = `${x}px`;
+                cell.style.top = `${y}px`;
+                cell.id = `cqueue-cell-${i}`;
+                
+                if (cqueueData[i] !== null) {
+                    cell.classList.add('filled');
+                    cell.textContent = cqueueData[i];
+                } else {
+                    cell.textContent = i;
+                    cell.style.color = 'var(--text-muted)';
+                    cell.style.fontSize = '0.7rem';
+                }
+                
+                if (i === cqueueFront && cqueueFront !== -1) {
+                    cell.classList.add('front-pointer');
+                }
+                if (i === cqueueRear && cqueueRear !== -1) {
+                    cell.classList.add('rear-pointer');
+                }
+                
+                container.appendChild(cell);
+            }
+        }
+
+        function cqueueEnqueue() {
+            const value = parseInt(document.getElementById('cqueue-value').value);
+            
+            // Check if full
+            if ((cqueueRear + 1) % cqueueSize === cqueueFront) {
+                showToast('Circular Queue Overflow!', 'error');
+                log('cqueue-log', 'Error: Queue is full', 'error');
+                return;
+            }
+            
+            if (cqueueFront === -1) {
+                cqueueFront = 0;
+                cqueueRear = 0;
+            } else {
+                cqueueRear = (cqueueRear + 1) % cqueueSize;
+            }
+            
+            cqueueData[cqueueRear] = value;
+            renderCircularQueue();
+            log('cqueue-log', `Enqueued ${value} at index ${cqueueRear} | Front=${cqueueFront}, Rear=${cqueueRear}`, 'success');
+        }
+
+        function cqueueDequeue() {
+            if (cqueueFront === -1) {
+                showToast('Circular Queue Underflow!', 'error');
+                log('cqueue-log', 'Error: Queue is empty', 'error');
+                return;
+            }
+            
+            const value = cqueueData[cqueueFront];
+            cqueueData[cqueueFront] = null;
+            
+            if (cqueueFront === cqueueRear) {
+                cqueueFront = -1;
+                cqueueRear = -1;
+            } else {
+                cqueueFront = (cqueueFront + 1) % cqueueSize;
+            }
+            
+            renderCircularQueue();
+            log('cqueue-log', `Dequeued ${value} | Front=${cqueueFront}, Rear=${cqueueRear}`, 'success');
+        }
+
+        function cqueueRandom() {
+            cqueueData = new Array(cqueueSize).fill(null);
+            cqueueFront = -1;
+            cqueueRear = -1;
+            
+            const count = Math.floor(Math.random() * (cqueueSize - 1)) + 1;
+            for (let i = 0; i < count; i++) {
+                if (cqueueFront === -1) {
+                    cqueueFront = 0;
+                    cqueueRear = 0;
+                } else {
+                    cqueueRear = (cqueueRear + 1) % cqueueSize;
+                }
+                cqueueData[cqueueRear] = Math.floor(Math.random() * 100);
+            }
+            
+            renderCircularQueue();
+            log('cqueue-log', `Generated random circular queue with ${count} elements`, 'info');
+        }
+
+        function cqueueReset() {
+            cqueueData = new Array(cqueueSize).fill(null);
+            cqueueFront = -1;
+            cqueueRear = -1;
+            renderCircularQueue();
+            clearLog('cqueue-log');
+            log('cqueue-log', 'Circular queue reset', 'info');
+        }
+
+        initCircularQueue();
+
+        // ============== PRIORITY QUEUE VISUALIZER ==============
+        let pqueueData = [];
+
+        function renderPriorityQueue() {
+            const container = document.getElementById('pqueue-visualizer');
+            container.innerHTML = '';
+            
+            if (pqueueData.length === 0) {
+                container.innerHTML = '<span style="color: var(--text-muted);">Priority Queue is empty</span>';
+                return;
+            }
+            
+            // Sort by priority (higher priority first)
+            const sorted = [...pqueueData].sort((a, b) => b.priority - a.priority);
+            
+            sorted.forEach((item, idx) => {
+                const element = document.createElement('div');
+                element.className = 'priority-item';
+                element.innerHTML = `
+                    <span class="priority-badge">P${item.priority}</span>
+                    <span>${item.value}</span>
+                    ${idx === 0 ? '<span style="margin-left: auto; color: var(--accent-success);">← Next</span>' : ''}
+                `;
+                container.appendChild(element);
+            });
+        }
+
+        function pqueueInsert() {
+            const value = document.getElementById('pqueue-value').value || 'Task';
+            const priority = parseInt(document.getElementById('pqueue-priority').value);
+            
+            if (priority < 1 || priority > 10) {
+                showToast('Priority must be between 1 and 10', 'error');
+                return;
+            }
+            
+            pqueueData.push({ value, priority });
+            renderPriorityQueue();
+            log('pqueue-log', `Inserted "${value}" with priority ${priority}`, 'success');
+        }
+
+        function pqueueDequeue() {
+            if (pqueueData.length === 0) {
+                showToast('Priority Queue is empty!', 'error');
+                log('pqueue-log', 'Error: Queue is empty', 'error');
+                return;
+            }
+            
+            // Find highest priority
+            let maxIdx = 0;
+            for (let i = 1; i < pqueueData.length; i++) {
+                if (pqueueData[i].priority > pqueueData[maxIdx].priority) {
+                    maxIdx = i;
+                }
+            }
+            
+            const item = pqueueData.splice(maxIdx, 1)[0];
+            renderPriorityQueue();
+            log('pqueue-log', `Dequeued "${item.value}" with priority ${item.priority}`, 'success');
+        }
+
+        function pqueueRandom() {
+            pqueueData = [];
+            const tasks = ['Task A', 'Task B', 'Task C', 'Task D', 'Task E'];
+            const count = Math.floor(Math.random() * 4) + 2;
+            for (let i = 0; i < count; i++) {
+                pqueueData.push({
+                    value: tasks[i],
+                    priority: Math.floor(Math.random() * 10) + 1
+                });
+            }
+            renderPriorityQueue();
+            log('pqueue-log', `Generated random priority queue with ${count} items`, 'info');
+        }
+
+        function pqueueReset() {
+            pqueueData = [];
+            renderPriorityQueue();
+            clearLog('pqueue-log');
+            log('pqueue-log', 'Priority queue reset', 'info');
+        }
+
+        renderPriorityQueue();
+
+        // ============== DEQUE VISUALIZER ==============
+        let dequeData = [];
+
+        function renderDeque() {
+            const container = document.getElementById('deque-items');
+            container.innerHTML = '';
+            
+            if (dequeData.length === 0) {
+                container.innerHTML = '<span style="color: var(--text-muted); padding: 1rem;">Empty</span>';
+                return;
+            }
+            
+            dequeData.forEach((val, idx) => {
+                const cell = document.createElement('div');
+                cell.className = 'deque-cell';
+                cell.textContent = val;
+                container.appendChild(cell);
+            });
+        }
+
+        function dequeInsertFront() {
+            const value = parseInt(document.getElementById('deque-value').value);
+            dequeData.unshift(value);
+            renderDeque();
+            log('deque-log', `Inserted ${value} at front | O(1)`, 'success');
+        }
+
+        function dequeInsertRear() {
+            const value = parseInt(document.getElementById('deque-value').value);
+            dequeData.push(value);
+            renderDeque();
+            log('deque-log', `Inserted ${value} at rear | O(1)`, 'success');
+        }
+
+        function dequeDeleteFront() {
+            if (dequeData.length === 0) {
+                showToast('Deque is empty!', 'error');
+                log('deque-log', 'Error: Deque is empty', 'error');
+                return;
+            }
+            const value = dequeData.shift();
+            renderDeque();
+            log('deque-log', `Deleted ${value} from front | O(1)`, 'success');
+        }
+
+        function dequeDeleteRear() {
+            if (dequeData.length === 0) {
+                showToast('Deque is empty!', 'error');
+                log('deque-log', 'Error: Deque is empty', 'error');
+                return;
+            }
+            const value = dequeData.pop();
+            renderDeque();
+            log('deque-log', `Deleted ${value} from rear | O(1)`, 'success');
+        }
+
+        function dequeRandom() {
+            dequeData = [];
+            const count = Math.floor(Math.random() * 6) + 2;
+            for (let i = 0; i < count; i++) {
+                dequeData.push(Math.floor(Math.random() * 100));
+            }
+            renderDeque();
+            log('deque-log', `Generated random deque with ${count} elements`, 'info');
+        }
+
+        function dequeReset() {
+            dequeData = [];
+            renderDeque();
+            clearLog('deque-log');
+            log('deque-log', 'Deque reset', 'info');
+        }
+
+        renderDeque();
+
+        // ============== SINGLY LINKED LIST VISUALIZER ==============
+        let sllHead = null;
+
+        class SLLNode {
+            constructor(data) {
+                this.data = data;
+                this.next = null;
+            }
+        }
+
+        function renderSLL() {
+            const container = document.getElementById('sll-visualizer');
+            container.innerHTML = '';
+            
+            if (!sllHead) {
+                container.innerHTML = '<span class="ll-null">NULL (empty list)</span>';
+                return;
+            }
+            
+            // Add HEAD label
+            const headLabel = document.createElement('div');
+            headLabel.style.cssText = 'color: var(--accent-primary); font-size: 0.8rem; margin-right: 0.5rem;';
+            headLabel.textContent = 'HEAD →';
+            container.appendChild(headLabel);
+            
+            let current = sllHead;
+            let idx = 0;
+            while (current) {
+                const node = document.createElement('div');
+                node.className = 'll-node';
+                node.id = `sll-node-${idx}`;
+                
+                node.innerHTML = `
+                    <div class="ll-node-box">
+                        <div class="ll-data">${current.data}</div>
+                        <div class="ll-pointer">→</div>
+                    </div>
+                `;
+                
+                if (current.next) {
+                    const arrow = document.createElement('div');
+                    arrow.className = 'll-arrow';
+                    node.appendChild(arrow);
+                }
+                
+                container.appendChild(node);
+                current = current.next;
+                idx++;
+            }
+            
+            const nullNode = document.createElement('span');
+            nullNode.className = 'll-null';
+            nullNode.textContent = 'NULL';
+            container.appendChild(nullNode);
+        }
+
+        function sllInsertHead() {
+            const value = parseInt(document.getElementById('sll-value').value);
+            const newNode = new SLLNode(value);
+            newNode.next = sllHead;
+            sllHead = newNode;
+            renderSLL();
+            log('sll-log', `Inserted ${value} at head | O(1)`, 'success');
+        }
+
+        function sllInsertTail() {
+            const value = parseInt(document.getElementById('sll-value').value);
+            const newNode = new SLLNode(value);
+            
+            if (!sllHead) {
+                sllHead = newNode;
+            } else {
+                let current = sllHead;
+                while (current.next) {
+                    current = current.next;
+                }
+                current.next = newNode;
+            }
+            renderSLL();
+            log('sll-log', `Inserted ${value} at tail | O(n)`, 'success');
+        }
+
+        function sllInsertAt() {
+            const value = parseInt(document.getElementById('sll-value').value);
+            const position = parseInt(document.getElementById('sll-position').value);
+            
+            if (position === 0) {
+                sllInsertHead();
+                return;
+            }
+            
+            const newNode = new SLLNode(value);
+            let current = sllHead;
+            let idx = 0;
+            
+            while (current && idx < position - 1) {
+                current = current.next;
+                idx++;
+            }
+            
+            if (!current) {
+                showToast('Position out of bounds', 'error');
+                log('sll-log', 'Error: Position out of bounds', 'error');
+                return;
+            }
+            
+            newNode.next = current.next;
+            current.next = newNode;
+            renderSLL();
+            log('sll-log', `Inserted ${value} at position ${position} | O(n)`, 'success');
+        }
+
+        function sllDelete() {
+            const value = parseInt(document.getElementById('sll-value').value);
+            
+            if (!sllHead) {
+                showToast('List is empty!', 'error');
+                log('sll-log', 'Error: List is empty', 'error');
+                return;
+            }
+            
+            if (sllHead.data === value) {
+                sllHead = sllHead.next;
+                renderSLL();
+                log('sll-log', `Deleted ${value} | O(1)`, 'success');
+                return;
+            }
+            
+            let current = sllHead;
+            while (current.next && current.next.data !== value) {
+                current = current.next;
+            }
+            
+            if (!current.next) {
+                showToast('Value not found!', 'error');
+                log('sll-log', `Error: ${value} not found in list`, 'error');
+                return;
+            }
+            
+            current.next = current.next.next;
+            renderSLL();
+            log('sll-log', `Deleted ${value} | O(n)`, 'success');
+        }
+
+        async function sllSearch() {
+            const value = parseInt(document.getElementById('sll-value').value);
+            let current = sllHead;
+            let idx = 0;
+            
+            while (current) {
+                const node = document.getElementById(`sll-node-${idx}`);
+                if (node) node.classList.add('highlight');
+                
+                await delay(getSpeed('sll-speed'));
+                
+                if (current.data === value) {
+                    log('sll-log', `Found ${value} at position ${idx} | O(n)`, 'success');
+                    showToast(`Found ${value} at position ${idx}`, 'success');
+                    return;
+                }
+                
+                if (node) node.classList.remove('highlight');
+                current = current.next;
+                idx++;
+            }
+            
+            log('sll-log', `${value} not found in list`, 'error');
+            showToast('Value not found!', 'error');
+        }
+
+        async function sllTraverse() {
+            let current = sllHead;
+            let idx = 0;
+            let values = [];
+            
+            while (current) {
+                const node = document.getElementById(`sll-node-${idx}`);
+                if (node) node.classList.add('highlight');
+                values.push(current.data);
+                
+                await delay(getSpeed('sll-speed'));
+                
+                if (node) node.classList.remove('highlight');
+                current = current.next;
+                idx++;
+            }
+            
+            log('sll-log', `Traversed: [${values.join(' → ')}] | O(n)`, 'info');
+        }
+
+        function sllRandom() {
+            sllHead = null;
+            const count = Math.floor(Math.random() * 5) + 3;
+            for (let i = 0; i < count; i++) {
+                const newNode = new SLLNode(Math.floor(Math.random() * 100));
+                if (!sllHead) {
+                    sllHead = newNode;
+                } else {
+                    let current = sllHead;
+                    while (current.next) current = current.next;
+                    current.next = newNode;
+                }
+            }
+            renderSLL();
+            log('sll-log', `Generated random list with ${count} nodes`, 'info');
+        }
+
+        function sllReset() {
+            sllHead = null;
+            renderSLL();
+            clearLog('sll-log');
+            log('sll-log', 'Linked list reset', 'info');
+        }
+
+        renderSLL();
+
+        // ============== DOUBLY LINKED LIST VISUALIZER ==============
+        let dllHead = null;
+
+        class DLLNode {
+            constructor(data) {
+                this.data = data;
+                this.prev = null;
+                this.next = null;
+            }
+        }
+
+        function renderDLL() {
+            const container = document.getElementById('dll-visualizer');
+            container.innerHTML = '';
+            
+            if (!dllHead) {
+                container.innerHTML = '<span class="ll-null">NULL (empty list)</span>';
+                return;
+            }
+            
+            const headLabel = document.createElement('div');
+            headLabel.style.cssText = 'color: var(--accent-primary); font-size: 0.8rem; margin-right: 0.5rem;';
+            headLabel.textContent = 'HEAD →';
+            container.appendChild(headLabel);
+            
+            let current = dllHead;
+            let idx = 0;
+            while (current) {
+                const node = document.createElement('div');
+                node.className = 'll-node';
+                node.id = `dll-node-${idx}`;
+                
+                node.innerHTML = `
+                    <div class="dll-node-box">
+                        <div class="dll-prev">←</div>
+                        <div class="dll-data">${current.data}</div>
+                        <div class="dll-next">→</div>
+                    </div>
+                `;
+                
+                if (current.next) {
+                    const arrows = document.createElement('div');
+                    arrows.className = 'dll-arrow-container';
+                    arrows.innerHTML = '<div class="dll-arrow-forward"></div><div class="dll-arrow-backward"></div>';
+                    node.appendChild(arrows);
+                }
+                
+                container.appendChild(node);
+                current = current.next;
+                idx++;
+            }
+            
+            const nullNode = document.createElement('span');
+            nullNode.className = 'll-null';
+            nullNode.textContent = 'NULL';
+            container.appendChild(nullNode);
+        }
+
+        function dllInsertHead() {
+            const value = parseInt(document.getElementById('dll-value').value);
+            const newNode = new DLLNode(value);
+            
+            if (dllHead) {
+                newNode.next = dllHead;
+                dllHead.prev = newNode;
+            }
+            dllHead = newNode;
+            renderDLL();
+            log('dll-log', `Inserted ${value} at head | O(1)`, 'success');
+        }
+
+        function dllInsertTail() {
+            const value = parseInt(document.getElementById('dll-value').value);
+            const newNode = new DLLNode(value);
+            
+            if (!dllHead) {
+                dllHead = newNode;
+            } else {
+                let current = dllHead;
+                while (current.next) {
+                    current = current.next;
+                }
+                current.next = newNode;
+                newNode.prev = current;
+            }
+            renderDLL();
+            log('dll-log', `Inserted ${value} at tail | O(n)`, 'success');
+        }
+
+        function dllDelete() {
+            const value = parseInt(document.getElementById('dll-value').value);
+            
+            if (!dllHead) {
+                showToast('List is empty!', 'error');
+                return;
+            }
+            
+            let current = dllHead;
+            while (current && current.data !== value) {
+                current = current.next;
+            }
+            
+            if (!current) {
+                showToast('Value not found!', 'error');
+                log('dll-log', `Error: ${value} not found`, 'error');
+                return;
+            }
+            
+            if (current.prev) {
+                current.prev.next = current.next;
+            } else {
+                dllHead = current.next;
+            }
+            
+            if (current.next) {
+                current.next.prev = current.prev;
+            }
+            
+            renderDLL();
+            log('dll-log', `Deleted ${value} | O(1) if node given`, 'success');
+        }
+
+        async function dllSearch() {
+            const value = parseInt(document.getElementById('dll-value').value);
+            let current = dllHead;
+            let idx = 0;
+            
+            while (current) {
+                const node = document.getElementById(`dll-node-${idx}`);
+                if (node) node.classList.add('highlight');
+                
+                await delay(500);
+                
+                if (current.data === value) {
+                    log('dll-log', `Found ${value} at position ${idx}`, 'success');
+                    showToast(`Found ${value}!`, 'success');
+                    return;
+                }
+                
+                if (node) node.classList.remove('highlight');
+                current = current.next;
+                idx++;
+            }
+            
+            showToast('Value not found!', 'error');
+        }
+
+        function dllRandom() {
+            dllHead = null;
+            const count = Math.floor(Math.random() * 4) + 2;
+            for (let i = 0; i < count; i++) {
+                const newNode = new DLLNode(Math.floor(Math.random() * 100));
+                if (!dllHead) {
+                    dllHead = newNode;
+                } else {
+                    let current = dllHead;
+                    while (current.next) current = current.next;
+                    current.next = newNode;
+                    newNode.prev = current;
+                }
+            }
+            renderDLL();
+            log('dll-log', `Generated random DLL with ${count} nodes`, 'info');
+        }
+
+        function dllReset() {
+            dllHead = null;
+            renderDLL();
+            clearLog('dll-log');
+            log('dll-log', 'Doubly linked list reset', 'info');
+        }
+
+        renderDLL();
+
+        // ============== CIRCULAR LINKED LIST VISUALIZER ==============
+        let cllHead = null;
+
+        function renderCLL() {
+            const container = document.getElementById('cll-visualizer');
+            container.innerHTML = '';
+            
+            if (!cllHead) {
+                container.innerHTML = '<span class="ll-null">NULL (empty list)</span>';
+                return;
+            }
+            
+            const headLabel = document.createElement('div');
+            headLabel.style.cssText = 'color: var(--accent-primary); font-size: 0.8rem; margin-right: 0.5rem;';
+            headLabel.textContent = 'HEAD →';
+            container.appendChild(headLabel);
+            
+            let current = cllHead;
+            let idx = 0;
+            do {
+                const node = document.createElement('div');
+                node.className = 'll-node';
+                node.id = `cll-node-${idx}`;
+                
+                node.innerHTML = `
+                    <div class="ll-node-box" style="border-color: var(--accent-success);">
+                        <div class="ll-data">${current.data}</div>
+                        <div class="ll-pointer" style="background: var(--accent-success);">→</div>
+                    </div>
+                `;
+                
+                const arrow = document.createElement('div');
+                arrow.className = 'll-arrow';
+                arrow.style.background = 'var(--accent-success)';
+                node.appendChild(arrow);
+                
+                container.appendChild(node);
+                current = current.next;
+                idx++;
+            } while (current !== cllHead);
+            
+            const backLabel = document.createElement('div');
+            backLabel.style.cssText = 'color: var(--accent-success); font-size: 0.8rem; padding: 0.5rem; background: var(--bg-tertiary); border-radius: 8px;';
+            backLabel.textContent = '↩ back to HEAD';
+            container.appendChild(backLabel);
+        }
+
+        function cllInsert() {
+            const value = parseInt(document.getElementById('cll-value').value);
+            const newNode = new SLLNode(value);
+            
+            if (!cllHead) {
+                cllHead = newNode;
+                newNode.next = cllHead;
+            } else {
+                let current = cllHead;
+                while (current.next !== cllHead) {
+                    current = current.next;
+                }
+                current.next = newNode;
+                newNode.next = cllHead;
+            }
+            renderCLL();
+            log('cll-log', `Inserted ${value}`, 'success');
+        }
+
+        function cllDelete() {
+            const value = parseInt(document.getElementById('cll-value').value);
+            
+            if (!cllHead) {
+                showToast('List is empty!', 'error');
+                return;
+            }
+            
+            // If deleting head
+            if (cllHead.data === value) {
+                if (cllHead.next === cllHead) {
+                    cllHead = null;
+                } else {
+                    let current = cllHead;
+                    while (current.next !== cllHead) {
+                        current = current.next;
+                    }
+                    current.next = cllHead.next;
+                    cllHead = cllHead.next;
+                }
+                renderCLL();
+                log('cll-log', `Deleted ${value}`, 'success');
+                return;
+            }
+            
+            let current = cllHead;
+            while (current.next !== cllHead && current.next.data !== value) {
+                current = current.next;
+            }
+            
+            if (current.next === cllHead) {
+                showToast('Value not found!', 'error');
+                return;
+            }
+            
+            current.next = current.next.next;
+            renderCLL();
+            log('cll-log', `Deleted ${value}`, 'success');
+        }
+
+        async function cllTraverse() {
+            if (!cllHead) {
+                showToast('List is empty!', 'error');
+                return;
+            }
+            
+            let current = cllHead;
+            let idx = 0;
+            let values = [];
+            
+            do {
+                const node = document.getElementById(`cll-node-${idx}`);
+                if (node) node.classList.add('highlight');
+                values.push(current.data);
+                
+                await delay(500);
+                
+                if (node) node.classList.remove('highlight');
+                current = current.next;
+                idx++;
+            } while (current !== cllHead);
+            
+            log('cll-log', `Traversed: [${values.join(' → ')} → HEAD]`, 'info');
+        }
+
+        function cllRandom() {
+            cllHead = null;
+            const count = Math.floor(Math.random() * 4) + 2;
+            for (let i = 0; i < count; i++) {
+                const newNode = new SLLNode(Math.floor(Math.random() * 100));
+                if (!cllHead) {
+                    cllHead = newNode;
+                    newNode.next = cllHead;
+                } else {
+                    let current = cllHead;
+                    while (current.next !== cllHead) {
+                        current = current.next;
+                    }
+                    current.next = newNode;
+                    newNode.next = cllHead;
+                }
+            }
+            renderCLL();
+            log('cll-log', `Generated random CLL with ${count} nodes`, 'info');
+        }
+
+        function cllReset() {
+            cllHead = null;
+            renderCLL();
+            clearLog('cll-log');
+            log('cll-log', 'Circular linked list reset', 'info');
+        }
+
+        renderCLL();
+
+        // ============== LINKED STACK VISUALIZER ==============
+        let lstackHead = null;
+
+        function renderLinkedStack() {
+            const container = document.getElementById('lstack-visualizer');
+            container.innerHTML = '';
+            
+            if (!lstackHead) {
+                container.innerHTML = '<span class="ll-null">Stack is empty (TOP = NULL)</span>';
+                return;
+            }
+            
+            const topLabel = document.createElement('div');
+            topLabel.style.cssText = 'color: var(--accent-warning); font-size: 0.8rem; margin-right: 0.5rem;';
+            topLabel.textContent = 'TOP →';
+            container.appendChild(topLabel);
+            
+            let current = lstackHead;
+            while (current) {
+                const node = document.createElement('div');
+                node.className = 'll-node';
+                
+                node.innerHTML = `
+                    <div class="ll-node-box" style="border-color: var(--accent-secondary);">
+                        <div class="ll-data">${current.data}</div>
+                        <div class="ll-pointer" style="background: var(--accent-secondary);">→</div>
+                    </div>
+                `;
+                
+                if (current.next) {
+                    const arrow = document.createElement('div');
+                    arrow.className = 'll-arrow';
+                    arrow.style.background = 'var(--accent-secondary)';
+                    node.appendChild(arrow);
+                }
+                
+                container.appendChild(node);
+                current = current.next;
+            }
+            
+            const nullNode = document.createElement('span');
+            nullNode.className = 'll-null';
+            nullNode.textContent = 'NULL';
+            container.appendChild(nullNode);
+        }
+
+        function lstackPush() {
+            const value = parseInt(document.getElementById('lstack-value').value);
+            const newNode = new SLLNode(value);
+            newNode.next = lstackHead;
+            lstackHead = newNode;
+            renderLinkedStack();
+            log('lstack-log', `Pushed ${value} | O(1)`, 'success');
+        }
+
+        function lstackPop() {
+            if (!lstackHead) {
+                showToast('Stack is empty!', 'error');
+                log('lstack-log', 'Error: Stack Underflow', 'error');
+                return;
+            }
+            const value = lstackHead.data;
+            lstackHead = lstackHead.next;
+            renderLinkedStack();
+            log('lstack-log', `Popped ${value} | O(1)`, 'success');
+        }
+
+        function lstackPeek() {
+            if (!lstackHead) {
+                showToast('Stack is empty!', 'error');
+                return;
+            }
+            log('lstack-log', `Peek: Top = ${lstackHead.data} | O(1)`, 'info');
+            showToast(`Top element: ${lstackHead.data}`, 'info');
+        }
+
+        function lstackRandom() {
+            lstackHead = null;
+            const count = Math.floor(Math.random() * 5) + 2;
+            for (let i = 0; i < count; i++) {
+                const newNode = new SLLNode(Math.floor(Math.random() * 100));
+                newNode.next = lstackHead;
+                lstackHead = newNode;
+            }
+            renderLinkedStack();
+            log('lstack-log', `Generated random stack with ${count} elements`, 'info');
+        }
+
+        function lstackReset() {
+            lstackHead = null;
+            renderLinkedStack();
+            clearLog('lstack-log');
+            log('lstack-log', 'Linked stack reset', 'info');
+        }
+
+        renderLinkedStack();
+
+        // ============== LINKED QUEUE VISUALIZER ==============
+        let lqueueFront = null;
+        let lqueueRear = null;
+
+        function renderLinkedQueue() {
+            const container = document.getElementById('lqueue-visualizer');
+            container.innerHTML = '';
+            
+            if (!lqueueFront) {
+                container.innerHTML = '<span class="ll-null">Queue is empty (FRONT = REAR = NULL)</span>';
+                return;
+            }
+            
+            const frontLabel = document.createElement('div');
+            frontLabel.style.cssText = 'color: var(--accent-success); font-size: 0.8rem; margin-right: 0.5rem;';
+            frontLabel.textContent = 'FRONT →';
+            container.appendChild(frontLabel);
+            
+            let current = lqueueFront;
+            while (current) {
+                const node = document.createElement('div');
+                node.className = 'll-node';
+                
+                const isRear = current === lqueueRear;
+                
+                node.innerHTML = `
+                    <div class="ll-node-box" style="border-color: var(--accent-success);">
+                        <div class="ll-data">${current.data}</div>
+                        <div class="ll-pointer" style="background: var(--accent-success);">→</div>
+                    </div>
+                    ${isRear ? '<span style="position: absolute; bottom: -20px; font-size: 0.7rem; color: var(--accent-warning);">REAR</span>' : ''}
+                `;
+                node.style.position = 'relative';
+                
+                if (current.next) {
+                    const arrow = document.createElement('div');
+                    arrow.className = 'll-arrow';
+                    arrow.style.background = 'var(--accent-success)';
+                    node.appendChild(arrow);
+                }
+                
+                container.appendChild(node);
+                current = current.next;
+            }
+            
+            const nullNode = document.createElement('span');
+            nullNode.className = 'll-null';
+            nullNode.textContent = 'NULL';
+            container.appendChild(nullNode);
+        }
+
+        function lqueueEnqueue() {
+            const value = parseInt(document.getElementById('lqueue-value').value);
+            const newNode = new SLLNode(value);
+            
+            if (!lqueueRear) {
+                lqueueFront = newNode;
+                lqueueRear = newNode;
+            } else {
+                lqueueRear.next = newNode;
+                lqueueRear = newNode;
+            }
+            renderLinkedQueue();
+            log('lqueue-log', `Enqueued ${value} at rear | O(1)`, 'success');
+        }
+
+        function lqueueDequeue() {
+            if (!lqueueFront) {
+                showToast('Queue is empty!', 'error');
+                log('lqueue-log', 'Error: Queue Underflow', 'error');
+                return;
+            }
+            const value = lqueueFront.data;
+            lqueueFront = lqueueFront.next;
+            if (!lqueueFront) {
+                lqueueRear = null;
+            }
+            renderLinkedQueue();
+            log('lqueue-log', `Dequeued ${value} from front | O(1)`, 'success');
+        }
+
+        function lqueuePeek() {
+            if (!lqueueFront) {
+                showToast('Queue is empty!', 'error');
+                return;
+            }
+            log('lqueue-log', `Peek: Front = ${lqueueFront.data} | O(1)`, 'info');
+            showToast(`Front element: ${lqueueFront.data}`, 'info');
+        }
+
+        function lqueueRandom() {
+            lqueueFront = null;
+            lqueueRear = null;
+            const count = Math.floor(Math.random() * 5) + 2;
+            for (let i = 0; i < count; i++) {
+                const newNode = new SLLNode(Math.floor(Math.random() * 100));
+                if (!lqueueRear) {
+                    lqueueFront = newNode;
+                    lqueueRear = newNode;
+                } else {
+                    lqueueRear.next = newNode;
+                    lqueueRear = newNode;
+                }
+            }
+            renderLinkedQueue();
+            log('lqueue-log', `Generated random queue with ${count} elements`, 'info');
+        }
+
+        function lqueueReset() {
+            lqueueFront = null;
+            lqueueRear = null;
+            renderLinkedQueue();
+            clearLog('lqueue-log');
+            log('lqueue-log', 'Linked queue reset', 'info');
+        }
+
+        renderLinkedQueue();
+
+        // ============== RECURSION VISUALIZER ==============
+        let recursionSteps = [];
+        let recursionCurrentStep = 0;
+        let recursionAutoInterval = null;
+
+        function generateRecursionSteps(func, n) {
+            recursionSteps = [];
+            if (func === 'factorial') {
+                generateFactorialSteps(n);
+            } else {
+                generateFibonacciSteps(n);
+            }
+        }
+
+        function generateFactorialSteps(n, depth = 0) {
+            if (n <= 1) {
+                recursionSteps.push({ type: 'call', func: `factorial(${n})`, depth, result: 1 });
+                recursionSteps.push({ type: 'return', func: `factorial(${n})`, depth, result: 1 });
+                return 1;
+            }
+            
+            recursionSteps.push({ type: 'call', func: `factorial(${n})`, depth });
+            const result = n * generateFactorialSteps(n - 1, depth + 1);
+            recursionSteps.push({ type: 'return', func: `factorial(${n})`, depth, result });
+            return result;
+        }
+
+        function generateFibonacciSteps(n, depth = 0, memo = {}) {
+            if (n <= 1) {
+                recursionSteps.push({ type: 'call', func: `fib(${n})`, depth, result: n });
+                recursionSteps.push({ type: 'return', func: `fib(${n})`, depth, result: n });
+                return n;
+            }
+            
+            recursionSteps.push({ type: 'call', func: `fib(${n})`, depth });
+            const result = generateFibonacciSteps(n - 1, depth + 1, memo) + generateFibonacciSteps(n - 2, depth + 1, memo);
+            recursionSteps.push({ type: 'return', func: `fib(${n})`, depth, result });
+            return result;
+        }
+
+        function startRecursion() {
+            const func = document.getElementById('recursion-function').value;
+            const n = parseInt(document.getElementById('recursion-n').value);
+            
+            if (n < 0 || n > 10) {
+                showToast('n must be between 0 and 10', 'error');
+                return;
+            }
+            
+            generateRecursionSteps(func, n);
+            recursionCurrentStep = 0;
+            clearLog('recursion-log');
+            document.getElementById('recursion-result').textContent = '-';
+            renderRecursionStep();
+            log('recursion-log', `Started ${func}(${n}) visualization`, 'info');
+        }
+
+        function renderRecursionStep() {
+            const container = document.getElementById('recursion-visualizer');
+            container.innerHTML = '';
+            
+            if (recursionSteps.length === 0) {
+                container.innerHTML = '<span style="color: var(--text-muted);">Click "Start" to begin</span>';
+                return;
+            }
+            
+            // Build current stack state
+            const stack = [];
+            for (let i = 0; i < recursionCurrentStep; i++) {
+                const step = recursionSteps[i];
+                if (step.type === 'call') {
+                    stack.push({ ...step, active: false });
+                } else {
+                    // Find and update the matching call
+                    for (let j = stack.length - 1; j >= 0; j--) {
+                        if (stack[j].func === step.func && !stack[j].returned) {
+                            stack[j].returned = true;
+                            stack[j].result = step.result;
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            // Mark current step
+            const currentStep = recursionSteps[recursionCurrentStep - 1];
+            if (currentStep && stack.length > 0) {
+                stack[stack.length - 1].active = true;
+            }
+            
+            // Render stack frames
+            stack.filter(s => !s.returned).reverse().forEach((frame, idx) => {
+                const frameEl = document.createElement('div');
+                frameEl.className = 'recursion-frame' + (frame.active ? ' active' : '') + (frame.returned ? ' returning' : '');
+                frameEl.textContent = frame.func + (frame.result !== undefined ? ` = ${frame.result}` : '');
+                container.appendChild(frameEl);
+            });
+            
+            if (container.innerHTML === '') {
+                container.innerHTML = '<span style="color: var(--text-muted);">Call stack empty</span>';
+            }
+            
+            // Update result if final step
+            if (recursionCurrentStep >= recursionSteps.length && recursionSteps.length > 0) {
+                const finalResult = recursionSteps[recursionSteps.length - 1].result;
+                document.getElementById('recursion-result').textContent = finalResult;
+            }
+        }
+
+        function stepRecursion() {
+            if (recursionSteps.length === 0) {
+                showToast('Click "Start" first', 'warning');
+                return;
+            }
+            
+            if (recursionCurrentStep >= recursionSteps.length) {
+                showToast('Visualization complete', 'info');
+                return;
+            }
+            
+            recursionCurrentStep++;
+            const step = recursionSteps[recursionCurrentStep - 1];
+            
+            if (step.type === 'call') {
+                log('recursion-log', `Calling ${step.func}`, 'info');
+            } else {
+                log('recursion-log', `Returning ${step.func} = ${step.result}`, 'success');
+            }
+            
+            renderRecursionStep();
+        }
+
+        function autoRecursion() {
+            if (recursionAutoInterval) {
+                clearInterval(recursionAutoInterval);
+                recursionAutoInterval = null;
+                showToast('Auto-play stopped', 'info');
+                return;
+            }
+            
+            if (recursionSteps.length === 0) {
+                startRecursion();
+            }
+            
+            const speed = getSpeed('recursion-speed');
+            recursionAutoInterval = setInterval(() => {
+                if (recursionCurrentStep >= recursionSteps.length) {
+                    clearInterval(recursionAutoInterval);
+                    recursionAutoInterval = null;
+                    showToast('Visualization complete', 'success');
+                    return;
+                }
+                stepRecursion();
+            }, speed);
+        }
+
+        function resetRecursion() {
+            if (recursionAutoInterval) {
+                clearInterval(recursionAutoInterval);
+                recursionAutoInterval = null;
+            }
+            recursionSteps = [];
+            recursionCurrentStep = 0;
+            document.getElementById('recursion-visualizer').innerHTML = '<span style="color: var(--text-muted);">Click "Start" to begin</span>';
+            document.getElementById('recursion-result').textContent = '-';
+            clearLog('recursion-log');
+            log('recursion-log', 'Recursion visualizer reset', 'info');
+        }
+
+        // ============== TOWER OF HANOI VISUALIZER ==============
+        let hanoiRods = { A: [], B: [], C: [] };
+        let hanoiMoves = [];
+        let hanoiCurrentMove = 0;
+        let hanoiAutoInterval = null;
+        const diskColors = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#8b5cf6'];
+
+        function initHanoi() {
+            const numDisks = parseInt(document.getElementById('hanoi-disks').value);
+            if (numDisks < 1 || numDisks > 6) {
+                showToast('Disks must be between 1 and 6', 'error');
+                return;
+            }
+            
+            hanoiRods = { A: [], B: [], C: [] };
+            for (let i = numDisks; i >= 1; i--) {
+                hanoiRods.A.push(i);
+            }
+            
+            hanoiMoves = [];
+            hanoiCurrentMove = 0;
+            document.getElementById('hanoi-moves').textContent = '0';
+            document.getElementById('hanoi-current').textContent = '-';
+            
+            generateHanoiMoves(numDisks, 'A', 'C', 'B');
+            renderHanoi();
+            clearLog('hanoi-log');
+            log('hanoi-log', `Initialized with ${numDisks} disks. Minimum moves: ${Math.pow(2, numDisks) - 1}`, 'info');
+        }
+
+        function generateHanoiMoves(n, source, target, auxiliary) {
+            if (n === 1) {
+                hanoiMoves.push({ disk: 1, from: source, to: target });
+                return;
+            }
+            generateHanoiMoves(n - 1, source, auxiliary, target);
+            hanoiMoves.push({ disk: n, from: source, to: target });
+            generateHanoiMoves(n - 1, auxiliary, target, source);
+        }
+
+        function renderHanoi() {
+            ['A', 'B', 'C'].forEach(rod => {
+                const container = document.getElementById(`disks-${rod}`);
+                container.innerHTML = '';
+                
+                hanoiRods[rod].forEach(disk => {
+                    const diskEl = document.createElement('div');
+                    diskEl.className = 'hanoi-disk';
+                    const width = 40 + disk * 15;
+                    diskEl.style.width = `${width}px`;
+                    diskEl.style.background = diskColors[disk - 1];
+                    diskEl.textContent = disk;
+                    container.appendChild(diskEl);
+                });
+            });
+        }
+
+        function startHanoi() {
+            if (hanoiMoves.length === 0) {
+                initHanoi();
+            }
+        }
+
+        function stepHanoi() {
+            if (hanoiMoves.length === 0) {
+                showToast('Click "Initialize" first', 'warning');
+                return;
+            }
+            
+            if (hanoiCurrentMove >= hanoiMoves.length) {
+                showToast('All moves completed!', 'success');
+                return;
+            }
+            
+            const move = hanoiMoves[hanoiCurrentMove];
+            const disk = hanoiRods[move.from].pop();
+            hanoiRods[move.to].push(disk);
+            hanoiCurrentMove++;
+            
+            document.getElementById('hanoi-moves').textContent = hanoiCurrentMove;
+            document.getElementById('hanoi-current').textContent = `Move disk ${move.disk} from ${move.from} to ${move.to}`;
+            
+            renderHanoi();
+            log('hanoi-log', `Move ${hanoiCurrentMove}: Disk ${move.disk} from ${move.from} → ${move.to}`, 'success');
+        }
+
+        function autoHanoi() {
+            if (hanoiAutoInterval) {
+                clearInterval(hanoiAutoInterval);
+                hanoiAutoInterval = null;
+                showToast('Auto-play stopped', 'info');
+                return;
+            }
+            
+            if (hanoiMoves.length === 0) {
+                initHanoi();
+            }
+            
+            const speed = getSpeed('hanoi-speed');
+            hanoiAutoInterval = setInterval(() => {
+                if (hanoiCurrentMove >= hanoiMoves.length) {
+                    clearInterval(hanoiAutoInterval);
+                    hanoiAutoInterval = null;
+                    showToast('All moves completed!', 'success');
+                    return;
+                }
+                stepHanoi();
+            }, speed);
+        }
+
+        function resetHanoi() {
+            if (hanoiAutoInterval) {
+                clearInterval(hanoiAutoInterval);
+                hanoiAutoInterval = null;
+            }
+            initHanoi();
+        }
+
+        initHanoi();
+
+        // ============== EXPRESSION EVALUATION ==============
+        const operatorPrecedence = { '+': 1, '-': 1, '*': 2, '/': 2, '^': 3 };
+
+        function isOperator(char) {
+            return ['+', '-', '*', '/', '^'].includes(char);
+        }
+
+        function isOperand(char) {
+            return /[a-zA-Z0-9]/.test(char);
+        }
+
+        // Infix to Postfix
+        let postfixSteps = [];
+        let postfixCurrentStep = 0;
+
+        function convertInfixToPostfix() {
+            const infix = document.getElementById('infix-input').value.replace(/\s/g, '');
+            if (!infix) {
+                showToast('Please enter an expression', 'error');
+                return;
+            }
+            
+            postfixSteps = [];
+            const stack = [];
+            let output = '';
+            
+            for (let i = 0; i < infix.length; i++) {
+                const char = infix[i];
+                let action = '';
+                
+                if (isOperand(char)) {
+                    output += char;
+                    action = `Add operand '${char}' to output`;
+                } else if (char === '(') {
+                    stack.push(char);
+                    action = `Push '(' to stack`;
+                } else if (char === ')') {
+                    while (stack.length && stack[stack.length - 1] !== '(') {
+                        output += stack.pop();
+                    }
+                    stack.pop(); // Remove '('
+                    action = `Pop until '(' and add to output`;
+                } else if (isOperator(char)) {
+                    while (stack.length && stack[stack.length - 1] !== '(' &&
+                           operatorPrecedence[stack[stack.length - 1]] >= operatorPrecedence[char]) {
+                        output += stack.pop();
+                    }
+                    stack.push(char);
+                    action = `Pop higher/equal precedence, push '${char}'`;
+                }
+                
+                postfixSteps.push({
+                    step: i + 1,
+                    symbol: char,
+                    stack: [...stack].join(' '),
+                    output: output,
+                    action: action
+                });
+            }
+            
+            while (stack.length) {
+                const op = stack.pop();
+                output += op;
+                postfixSteps.push({
+                    step: postfixSteps.length + 1,
+                    symbol: '-',
+                    stack: [...stack].join(' '),
+                    output: output,
+                    action: `Pop remaining '${op}' to output`
+                });
+            }
+            
+            document.getElementById('postfix-result').textContent = output;
+            renderPostfixTable();
+            log('expression-log', `Converted: ${infix} → ${output}`, 'success');
+        }
+
+        function renderPostfixTable() {
+            const tbody = document.querySelector('#postfix-table tbody');
+            tbody.innerHTML = '';
+            
+            postfixSteps.forEach(step => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${step.step}</td>
+                    <td>${step.symbol}</td>
+                    <td>${step.stack || '(empty)'}</td>
+                    <td>${step.output || '(empty)'}</td>
+                    <td>${step.action}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function stepInfixToPostfix() {
+            if (postfixSteps.length === 0) {
+                convertInfixToPostfix();
+                return;
+            }
+            
+            const tbody = document.querySelector('#postfix-table tbody');
+            const rows = tbody.querySelectorAll('tr');
+            rows.forEach((row, idx) => {
+                row.style.background = idx === postfixCurrentStep ? 'rgba(0, 212, 255, 0.2)' : '';
+            });
+            
+            postfixCurrentStep = (postfixCurrentStep + 1) % postfixSteps.length;
+        }
+
+        function resetInfixToPostfix() {
+            postfixSteps = [];
+            postfixCurrentStep = 0;
+            document.getElementById('postfix-result').textContent = '-';
+            document.querySelector('#postfix-table tbody').innerHTML = '';
+            document.getElementById('infix-input').value = '';
+        }
+
+        // Postfix Evaluation
+        let evalSteps = [];
+        let evalCurrentStep = 0;
+
+        function evaluatePostfix() {
+            const postfix = document.getElementById('postfix-input').value.replace(/\s/g, '');
+            if (!postfix) {
+                showToast('Please enter a postfix expression', 'error');
+                return;
+            }
+            
+            evalSteps = [];
+            const stack = [];
+            
+            for (let i = 0; i < postfix.length; i++) {
+                const char = postfix[i];
+                let action = '';
+                
+                if (!isNaN(char)) {
+                    stack.push(parseInt(char));
+                    action = `Push operand ${char} to stack`;
+                } else if (isOperator(char)) {
+                    const b = stack.pop();
+                    const a = stack.pop();
+                    let result;
+                    
+                    switch (char) {
+                        case '+': result = a + b; break;
+                        case '-': result = a - b; break;
+                        case '*': result = a * b; break;
+                        case '/': result = Math.floor(a / b); break;
+                        case '^': result = Math.pow(a, b); break;
+                    }
+                    
+                    stack.push(result);
+                    action = `Pop ${a} and ${b}, compute ${a} ${char} ${b} = ${result}, push ${result}`;
+                }
+                
+                evalSteps.push({
+                    step: i + 1,
+                    symbol: char,
+                    stack: [...stack].join(' '),
+                    action: action
+                });
+            }
+            
+            const result = stack[0];
+            document.getElementById('eval-result').textContent = result;
+            renderEvalTable();
+            log('expression-log', `Evaluated: ${postfix} = ${result}`, 'success');
+        }
+
+        function renderEvalTable() {
+            const tbody = document.querySelector('#eval-table tbody');
+            tbody.innerHTML = '';
+            
+            evalSteps.forEach(step => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${step.step}</td>
+                    <td>${step.symbol}</td>
+                    <td>${step.stack || '(empty)'}</td>
+                    <td>${step.action}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function stepPostfixEval() {
+            if (evalSteps.length === 0) {
+                evaluatePostfix();
+                return;
+            }
+            
+            const tbody = document.querySelector('#eval-table tbody');
+            const rows = tbody.querySelectorAll('tr');
+            rows.forEach((row, idx) => {
+                row.style.background = idx === evalCurrentStep ? 'rgba(0, 212, 255, 0.2)' : '';
+            });
+            
+            evalCurrentStep = (evalCurrentStep + 1) % evalSteps.length;
+        }
+
+        function resetPostfixEval() {
+            evalSteps = [];
+            evalCurrentStep = 0;
+            document.getElementById('eval-result').textContent = '-';
+            document.querySelector('#eval-table tbody').innerHTML = '';
+            document.getElementById('postfix-input').value = '';
+        }
+
+        // Infix to Prefix
+        function convertInfixToPrefix() {
+            const infix = document.getElementById('prefix-input').value.replace(/\s/g, '');
+            if (!infix) {
+                showToast('Please enter an expression', 'error');
+                return;
+            }
+            
+            // Reverse and swap parentheses
+            let reversed = infix.split('').reverse().map(char => {
+                if (char === '(') return ')';
+                if (char === ')') return '(';
+                return char;
+            }).join('');
+            
+            // Convert to postfix
+            const stack = [];
+            let output = '';
+            
+            for (let char of reversed) {
+                if (isOperand(char)) {
+                    output += char;
+                } else if (char === '(') {
+                    stack.push(char);
+                } else if (char === ')') {
+                    while (stack.length && stack[stack.length - 1] !== '(') {
+                        output += stack.pop();
+                    }
+                    stack.pop();
+                } else if (isOperator(char)) {
+                    while (stack.length && stack[stack.length - 1] !== '(' &&
+                           operatorPrecedence[stack[stack.length - 1]] > operatorPrecedence[char]) {
+                        output += stack.pop();
+                    }
+                    stack.push(char);
+                }
+            }
+            
+            while (stack.length) {
+                output += stack.pop();
+            }
+            
+            // Reverse output for prefix
+            const prefix = output.split('').reverse().join('');
+            document.getElementById('prefix-result').textContent = prefix;
+            log('expression-log', `Converted: ${infix} → ${prefix} (Prefix)`, 'success');
+            
+            // Show simplified steps
+            const tbody = document.querySelector('#prefix-table tbody');
+            tbody.innerHTML = `
+                <tr><td>1</td><td colspan="4">Reverse input: ${reversed}</td></tr>
+                <tr><td>2</td><td colspan="4">Convert to postfix: ${output}</td></tr>
+                <tr><td>3</td><td colspan="4">Reverse result: ${prefix}</td></tr>
+            `;
+        }
+
+        function resetInfixToPrefix() {
+            document.getElementById('prefix-result').textContent = '-';
+            document.querySelector('#prefix-table tbody').innerHTML = '';
+            document.getElementById('prefix-input').value = '';
+        }
+
+        // Initialize with sample data
+        log('array-log', 'Welcome to DSA Visualizer! Click "Create" to start.', 'info');
+    </script>
+</body>
+</html>
